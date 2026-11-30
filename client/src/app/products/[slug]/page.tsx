@@ -6,16 +6,19 @@ interface ProductDetailsPageProps {
   params: Promise<{ slug: string }>;
 }
 
+export const revalidate = 30;
+
 export default async function ProductDetailsPage({ params }: ProductDetailsPageProps) {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
+  const [product, allProducts] = await Promise.all([
+    getProductBySlug(slug),
+    getProducts(),
+  ]);
 
   if (!product) {
     notFound();
   }
 
-  // Fetch similar products in the same category or general catalog
-  const allProducts = await getProducts();
   const similarProducts = allProducts.filter(
     (p) => p.slug !== product.slug && (p.category === product.category || !product.category)
   );

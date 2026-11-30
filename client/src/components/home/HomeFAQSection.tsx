@@ -17,15 +17,27 @@ export default function HomeFAQSection({ initialFaqs }: HomeFAQSectionProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(0); // First item open by default
 
   useEffect(() => {
+    const fetchLatest = () => {
+      getSetting<FAQItem[]>('faqs').then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setFaqs(data);
+        }
+      });
+    };
     if (initialFaqs && initialFaqs.length > 0) {
       setFaqs(initialFaqs);
-      return;
+    } else {
+      fetchLatest();
     }
-    getSetting<FAQItem[]>('faqs').then((data) => {
-      if (Array.isArray(data) && data.length > 0) {
-        setFaqs(data);
-      }
-    });
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') fetchLatest();
+    };
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [initialFaqs]);
 
   const toggleAccordion = (index: number) => {

@@ -32,11 +32,23 @@ export default function AboutPage() {
   const [about, setAbout] = useState<AboutContent>(fallbackAboutContent);
 
   useEffect(() => {
-    getSetting<AboutContent>('about').then((data) => {
-      if (data && data.title) {
-        setAbout(data);
-      }
-    });
+    const fetchLatest = () => {
+      getSetting<AboutContent>('about').then((data) => {
+        if (data && data.title) {
+          setAbout(data);
+        }
+      });
+    };
+    fetchLatest();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') fetchLatest();
+    };
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, []);
 
   return (
@@ -280,6 +292,94 @@ export default function AboutPage() {
               </p>
             </div>
 
+          </div>
+        </section>
+
+        {/* ========================================================
+            4B. LEADERSHIP MESSAGES: CEO & MANAGING DIRECTOR (Standard Corporate Split Layout)
+           ======================================================== */}
+        <section className="py-8 sm:py-12 border-t border-slate-200/90">
+          <div className="mb-8">
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+              Messages from Our Leadership
+            </h2>
+          </div>
+
+          <div className="space-y-6">
+            {[
+              {
+                key: 'ceo',
+                image: about.ceoImage,
+                name: about.ceoName || fallbackAboutContent.ceoName,
+                title: about.ceoTitle || fallbackAboutContent.ceoTitle,
+                message: about.ceoMessage || fallbackAboutContent.ceoMessage,
+                heading: 'Message from the Chief Executive Officer',
+                fallbackInitials: 'CEO',
+              },
+              {
+                key: 'md',
+                image: about.mdImage,
+                name: about.mdName || fallbackAboutContent.mdName,
+                title: about.mdTitle || fallbackAboutContent.mdTitle,
+                message: about.mdMessage || fallbackAboutContent.mdMessage,
+                heading: 'Message from the Managing Director',
+                fallbackInitials: 'MD',
+              },
+            ].map((leader) => (
+              <div
+                key={leader.key}
+                className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden flex flex-col md:flex-row min-h-[380px] lg:min-h-[420px]"
+              >
+                {/* Left Profile Sidebar */}
+                <div className="md:w-72 lg:w-80 shrink-0 bg-slate-50/70 border-b md:border-b-0 md:border-r border-slate-200 p-7 sm:p-9 flex flex-col items-center justify-center text-center">
+                  {leader.image ? (
+                    <img
+                      src={leader.image}
+                      alt={leader.name}
+                      className="w-48 h-60 sm:w-52 sm:h-64 rounded-lg object-cover object-top border border-slate-200 bg-white shadow-xs"
+                    />
+                  ) : (
+                    <div className="w-48 h-60 sm:w-52 sm:h-64 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 font-bold text-3xl">
+                      {leader.fallbackInitials}
+                    </div>
+                  )}
+
+                  <h3 className="mt-5 text-lg font-bold text-slate-900 leading-snug">
+                    {leader.name}
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-sm font-semibold text-emerald-800">
+                    {leader.title}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    ATS Energy Solutions
+                  </p>
+                </div>
+
+                {/* Right Message Content */}
+                <div className="flex-1 p-7 sm:p-10 lg:p-12 flex flex-col justify-between bg-white">
+                  <div>
+                    <div className="pb-4 border-b border-slate-200">
+                      <h4 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
+                        {leader.heading}
+                      </h4>
+                    </div>
+
+                    <p className="mt-5 text-sm text-slate-700 leading-7 whitespace-pre-line">
+                      {leader.message}
+                    </p>
+                  </div>
+
+                  <div className="mt-8 pt-4 border-t border-slate-100 text-right">
+                    <p className="text-sm font-bold text-slate-900">
+                      {leader.name}
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {leader.title}, ATS Energy Solutions
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 

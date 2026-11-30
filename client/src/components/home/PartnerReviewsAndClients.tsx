@@ -23,18 +23,29 @@ export default function PartnerReviewsAndClients({
   );
 
   useEffect(() => {
+    const fetchLatest = () => {
+      getAllSettings().then((settings) => {
+        if (Array.isArray(settings.partner_reviews) && settings.partner_reviews.length > 0) {
+          setReviews(settings.partner_reviews);
+        }
+        if (Array.isArray(settings.key_clients) && settings.key_clients.length > 0) {
+          setClients(settings.key_clients);
+        }
+      });
+    };
     if (initialReviews && initialReviews.length > 0) setReviews(initialReviews);
     if (initialClients && initialClients.length > 0) setClients(initialClients);
-    if (initialReviews || initialClients) return;
+    if (!initialReviews && !initialClients) fetchLatest();
 
-    getAllSettings().then((settings) => {
-      if (Array.isArray(settings.partner_reviews) && settings.partner_reviews.length > 0) {
-        setReviews(settings.partner_reviews);
-      }
-      if (Array.isArray(settings.key_clients) && settings.key_clients.length > 0) {
-        setClients(settings.key_clients);
-      }
-    });
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') fetchLatest();
+    };
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [initialReviews, initialClients]);
 
   // Duplicate logos for seamless infinite smooth scrolling

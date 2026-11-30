@@ -9,7 +9,7 @@ import HomeProductsSection from '@/components/home/HomeProductsSection';
 import PartnerReviewsAndClients from '@/components/home/PartnerReviewsAndClients';
 import HomeFAQSection from '@/components/home/HomeFAQSection';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
 
 export default async function HomePage() {
   const [products, categories, banners, settings] = await Promise.all([

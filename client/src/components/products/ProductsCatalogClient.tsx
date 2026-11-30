@@ -3,6 +3,8 @@
 import { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import { Product, Category } from '@/types';
+import { getProducts, getCategories } from '@/lib/api';
+import { DEFAULT_CATEGORY_BANNER } from '@/lib/categoryAssets';
 import ProductCard from '@/components/ui/ProductCard';
 import { 
   ChevronDown, 
@@ -34,7 +36,6 @@ export default function ProductsCatalogClient({
   const [categories, setCategories] = useState<Category[]>(propCategories);
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategorySlug);
   const [selectedSubCategory, setSelectedSubCategory] = useState<string>('');
-  const [selectedSubSubCategory, setSelectedSubSubCategory] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
   
   // Track open/collapsed state of accordion dropdowns for categories and subs
@@ -49,6 +50,25 @@ export default function ProductsCatalogClient({
   useEffect(() => {
     setCategories(propCategories);
   }, [propCategories]);
+
+  useEffect(() => {
+    const syncLatest = () => {
+      if (document.visibilityState === 'visible') {
+        getProducts().then((latest) => {
+          if (Array.isArray(latest)) setProducts(latest);
+        });
+        getCategories().then((latest) => {
+          if (Array.isArray(latest) && latest.length > 0) setCategories(latest);
+        });
+      }
+    };
+    window.addEventListener('focus', syncLatest);
+    document.addEventListener('visibilitychange', syncLatest);
+    return () => {
+      window.removeEventListener('focus', syncLatest);
+      document.removeEventListener('visibilitychange', syncLatest);
+    };
+  }, []);
 
   // Set initial expanded category if category is in URL
   useEffect(() => {
@@ -106,20 +126,13 @@ export default function ProductsCatalogClient({
         if (prodSub !== selectedSubCategory.toLowerCase()) return false;
       }
 
-      // 4. Sub-Sub-Category filter
-      if (selectedSubSubCategory) {
-        const prodSubSub = (p.subSubCategory || '').toLowerCase();
-        if (prodSubSub !== selectedSubSubCategory.toLowerCase()) return false;
-      }
-
       return true;
     });
-  }, [products, searchQuery, selectedCategory, selectedSubCategory, selectedSubSubCategory, activeCategoryObj]);
+  }, [products, searchQuery, selectedCategory, selectedSubCategory, activeCategoryObj]);
 
   const handleSelectAll = () => {
     setSelectedCategory('');
     setSelectedSubCategory('');
-    setSelectedSubSubCategory('');
   };
 
   const handleSelectCategory = (cat: Category) => {
@@ -127,18 +140,12 @@ export default function ProductsCatalogClient({
     const catId = cat.id || cat.slug;
     setSelectedCategory(slug);
     setSelectedSubCategory('');
-    setSelectedSubSubCategory('');
     setExpandedCategories(prev => ({ ...prev, [catId]: true }));
   };
 
   const handleSelectSub = (subName: string, subId: string) => {
     setSelectedSubCategory(subName);
-    setSelectedSubSubCategory('');
     setExpandedSubs(prev => ({ ...prev, [subId]: true }));
-  };
-
-  const handleSelectSubSub = (subSubName: string) => {
-    setSelectedSubSubCategory(subSubName);
   };
 
   return (
@@ -161,12 +168,6 @@ export default function ProductsCatalogClient({
               <>
                 <span>/</span>
                 <span className="text-slate-700">{selectedSubCategory}</span>
-              </>
-            )}
-            {selectedSubSubCategory && (
-              <>
-                <span>/</span>
-                <span className="text-slate-900 font-semibold">{selectedSubSubCategory}</span>
               </>
             )}
           </div>
@@ -239,7 +240,7 @@ export default function ProductsCatalogClient({
                 <span className="text-[11px] font-black uppercase tracking-widest text-slate-800">
                   Product Divisions
                 </span>
-                {(selectedCategory || selectedSubCategory || selectedSubSubCategory || searchQuery) && (
+                {(selectedCategory || selectedSubCategory || searchQuery) && (
                   <button
                     onClick={handleSelectAll}
                     className="text-[11px] font-bold text-emerald-700 hover:text-emerald-800 transition"
@@ -320,8 +321,6 @@ export default function ProductsCatalogClient({
                         <div className="pl-4 pr-2 py-1.5 ml-3 my-1 border-l-2 border-slate-200 space-y-1">
                           {subs.map((sub) => {
                             const isSubActive = selectedSubCategory.toLowerCase() === sub.name.toLowerCase();
-                            const subSubs = sub.subSubCategories || [];
-                            const isSubExpanded = Boolean(expandedSubs[sub.id]);
 
                             return (
                               <div key={sub.id} className="py-0.5">
@@ -337,40 +336,7 @@ export default function ProductsCatalogClient({
                                   >
                                     <span className="truncate">{sub.name}</span>
                                   </button>
-
-                                  {subSubs.length > 0 && (
-                                    <button
-                                      type="button"
-                                      onClick={() => toggleSub(sub.id)}
-                                      className="p-0.5 text-slate-400 hover:text-slate-600 ml-1"
-                                    >
-                                      <ChevronDown className={`w-3 h-3 transition-transform ${isSubExpanded ? 'rotate-180 text-emerald-600' : ''}`} />
-                                    </button>
-                                  )}
                                 </div>
-
-                                {/* Sub-Sub-Categories (Level 3) */}
-                                {isSubExpanded && subSubs.length > 0 && (
-                                  <div className="pl-3 py-1 space-y-1 border-l border-slate-200 ml-2 mt-0.5">
-                                    {subSubs.map((subSub) => {
-                                      const isSubSubActive = selectedSubSubCategory.toLowerCase() === subSub.name.toLowerCase();
-                                      return (
-                                        <button
-                                          key={subSub.id}
-                                          type="button"
-                                          onClick={() => handleSelectSubSub(subSub.name)}
-                                          className={`block w-full text-left text-[10px] py-1 px-2 rounded transition truncate ${
-                                            isSubSubActive
-                                              ? 'bg-emerald-100/70 text-emerald-900 font-bold'
-                                              : 'text-slate-500 hover:text-slate-800 hover:bg-slate-100/60'
-                                          }`}
-                                        >
-                                          • {subSub.name}
-                                        </button>
-                                      );
-                                    })}
-                                  </div>
-                                )}
                               </div>
                             );
                           })}
@@ -395,11 +361,11 @@ export default function ProductsCatalogClient({
              ======================================================== */}
           <main className="lg:col-span-9 space-y-6">
             
-            {/* Category Banner (If category selected and has banner) */}
-            {activeCategoryObj?.banner && (
+            {/* Category Banner (If category selected; uses custom banner or default energy banner) */}
+            {activeCategoryObj && (
               <div className="relative w-full aspect-[21/7] max-h-56 rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs bg-slate-900">
                 <img
-                  src={activeCategoryObj.banner}
+                  src={activeCategoryObj.banner || DEFAULT_CATEGORY_BANNER}
                   alt={activeCategoryObj.name}
                   className="w-full h-full object-cover"
                 />
@@ -440,15 +406,6 @@ export default function ProductsCatalogClient({
                   <span className="text-xs bg-blue-50 text-blue-800 font-semibold px-2.5 py-1 rounded-lg border border-blue-200 flex items-center gap-1.5">
                     <span>{selectedSubCategory}</span>
                     <button onClick={() => setSelectedSubCategory('')} className="hover:text-rose-600">
-                      <X className="w-3 h-3" />
-                    </button>
-                  </span>
-                )}
-
-                {selectedSubSubCategory && (
-                  <span className="text-xs bg-amber-50 text-amber-900 font-semibold px-2.5 py-1 rounded-lg border border-amber-200 flex items-center gap-1.5">
-                    <span>{selectedSubSubCategory}</span>
-                    <button onClick={() => setSelectedSubSubCategory('')} className="hover:text-rose-600">
                       <X className="w-3 h-3" />
                     </button>
                   </span>

@@ -8,6 +8,23 @@ const DEFAULT_API_URL = process.env.NODE_ENV === 'production'
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL;
 
+async function fetchServerJson<T = any>(path: string, timeoutMs = 4500): Promise<T | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      next: { revalidate: 30 },
+      signal: controller.signal,
+    });
+    if (!res.ok) return null;
+    return (await res.json()) as T;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 const api = axios.create({
   baseURL: API_BASE,
   timeout: 15000
@@ -109,7 +126,23 @@ export const uploadImage = async (file: File, folder = 'atsenergybd'): Promise<s
 
 export const getProducts = async (params?: { category?: string; search?: string; featured?: boolean }): Promise<Product[]> => {
   try {
-    const res = await api.get('/products', { params });
+    if (typeof window === 'undefined') {
+      const qs = new URLSearchParams();
+      if (params?.category) qs.set('category', params.category);
+      if (params?.search) qs.set('search', params.search);
+      if (params?.featured !== undefined) qs.set('featured', String(params.featured));
+      const query = qs.toString();
+      const json = await fetchServerJson<{ data?: Product[] }>(`/products${query ? `?${query}` : ''}`);
+      if (Array.isArray(json?.data)) {
+        return json.data;
+      }
+      return filterFallbackProducts(params);
+    }
+
+    const res = await api.get('/products', {
+      params,
+      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' }
+    });
     if (Array.isArray(res.data?.data)) {
       return res.data.data;
     }
@@ -136,6 +169,14 @@ export const deleteProductApi = async (idOrSlug: string) => {
 
 export const getProductBySlug = async (slug: string): Promise<Product | null> => {
   try {
+    if (typeof window === 'undefined') {
+      const json = await fetchServerJson<{ data?: Product }>(`/products/${encodeURIComponent(slug)}`);
+      if (json?.data) {
+        return json.data;
+      }
+      return fallbackProducts.find(p => p.slug === slug) || null;
+    }
+
     const res = await api.get(`/products/${slug}`);
     if (res.data?.data) {
       return res.data.data;
@@ -148,7 +189,17 @@ export const getProductBySlug = async (slug: string): Promise<Product | null> =>
 
 export const getCategories = async (): Promise<Category[]> => {
   try {
-    const res = await api.get('/categories');
+    if (typeof window === 'undefined') {
+      const json = await fetchServerJson<{ data?: Category[] }>('/categories');
+      if (Array.isArray(json?.data)) {
+        return json.data;
+      }
+      return fallbackCategories;
+    }
+
+    const res = await api.get('/categories', {
+      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' }
+    });
     if (Array.isArray(res.data?.data)) {
       return res.data.data;
     }
@@ -175,7 +226,17 @@ export const deleteCategoryApi = async (idOrSlug: string) => {
 
 export const getAllSettings = async (): Promise<Record<string, any>> => {
   try {
-    const res = await api.get('/settings');
+    if (typeof window === 'undefined') {
+      const json = await fetchServerJson<{ success?: boolean; data?: Record<string, any> }>('/settings');
+      if (json?.success && json.data) {
+        return json.data;
+      }
+      return {};
+    }
+
+    const res = await api.get('/settings', {
+      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' }
+    });
     if (res.data?.success && res.data.data) {
       return res.data.data;
     }
@@ -187,7 +248,14 @@ export const getAllSettings = async (): Promise<Record<string, any>> => {
 
 export const getSetting = async <T = any>(key: string): Promise<T | null> => {
   try {
-    const res = await api.get(`/settings/${key}`);
+    if (typeof window === 'undefined') {
+      const json = await fetchServerJson<{ data?: T }>(`/settings/${encodeURIComponent(key)}`);
+      return json?.data ?? null;
+    }
+
+    const res = await api.get(`/settings/${key}`, {
+      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' }
+    });
     return res.data?.data ?? null;
   } catch (err) {
     return null;
@@ -201,6 +269,14 @@ export const updateSetting = async (key: string, value: any) => {
 
 export const getBanners = async (): Promise<Banner[]> => {
   try {
+    if (typeof window === 'undefined') {
+      const json = await fetchServerJson<{ success?: boolean; data?: Banner[] }>('/banners');
+      if (json?.success && Array.isArray(json.data)) {
+        return json.data;
+      }
+      return [];
+    }
+
     const res = await api.get('/banners');
     if (res.data?.success && Array.isArray(res.data.data)) {
       return res.data.data;

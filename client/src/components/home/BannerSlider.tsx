@@ -32,8 +32,15 @@ export default function BannerSlider({ initialBanners }: BannerSliderProps) {
     };
 
     syncBanners();
+    const onFocusOrVisible = () => {
+      if (document.visibilityState === 'visible') syncBanners();
+    };
+    window.addEventListener('focus', onFocusOrVisible);
+    document.addEventListener('visibilitychange', onFocusOrVisible);
     return () => {
       isMounted = false;
+      window.removeEventListener('focus', onFocusOrVisible);
+      document.removeEventListener('visibilitychange', onFocusOrVisible);
     };
   }, []);
 

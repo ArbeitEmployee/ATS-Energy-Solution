@@ -45,8 +45,8 @@ export const fallbackCategories: Category[] = [
     id: "cat_accessories",
     name: "Electrical Accessories",
     slug: "electrical-accessories",
-    image: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.19.jpeg",
-    banner: "https://atsenergybd.com/wp-content/uploads/2025/09/WhatsApp-Image-2025-09-07-at-17.26.36-3-768x305.jpeg",
+    image: "/images/categories/electrical-lights.jpg",
+    banner: "/images/services-solar-bg-hd.jpg",
     description: "Gang switches, Piano switch sockets, Circuit breakers, Main switches, Cut-outs, Change overs, Calling bells, Push switches.",
     subcategories: ["Gang Switches", "Piano Switch Sockets", "Circuit Breakers (MCB)"],
     subCategoriesList: [
@@ -840,7 +840,15 @@ export const fallbackAboutContent: AboutContent = {
       description: "Professional consultation for solar setup and energy-saving solutions.",
       icon: "sun"
     }
-  ]
+  ],
+  ceoName: "Chief Executive Officer",
+  ceoTitle: "Chief Executive Officer (CEO)",
+  ceoImage: "",
+  ceoMessage: "At ATS Energy Solutions, our mission is to power Bangladesh with reliable, energy-efficient electrical and solar technologies. We are committed to strict quality control, BSTI-aligned engineering, and building lasting trust with every dealer, partner, and customer.",
+  mdName: "Managing Director",
+  mdTitle: "Managing Director (MD)",
+  mdImage: "",
+  mdMessage: "Our focus has always been on delivering durable, safe, and cost-effective electrical and solar solutions across residential, commercial, and industrial sectors. Together with our dedicated team and nationwide partners, we continue driving sustainable energy growth."
 };
 
 export const fallbackSocialMedia: SocialMediaLinks = {

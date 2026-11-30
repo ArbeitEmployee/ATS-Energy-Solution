@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import { resolveCategoryImage } from '@/lib/categoryAssets';
 import { 
   Package, 
   PlusCircle, 
@@ -29,9 +30,12 @@ import {
   FileText,
   BellRing,
   Menu,
-  HelpCircle
+  HelpCircle,
+  BarChart3,
+  Clock,
+  CheckCircle2
 } from 'lucide-react';
-import { Product, Attribute, Banner, Category, SubCategory, SubSubCategory, ServiceItem, PartnerReview, KeyClient, AboutContent, SocialMediaLinks, SEOMetadata, LegalContent, PopupSettings, Inquiry, FAQItem } from '@/types';
+import { Product, Attribute, Banner, Category, SubCategory, ServiceItem, PartnerReview, KeyClient, AboutContent, SocialMediaLinks, SEOMetadata, LegalContent, PopupSettings, Inquiry, FAQItem } from '@/types';
 import { fallbackProducts, initialBanners, fallbackCategories, fallbackServices, fallbackPartnerReviews, fallbackKeyClients, fallbackAboutContent, fallbackSocialMedia, fallbackSEO, fallbackLegalContent, fallbackPopupSettings, fallbackFAQs, atsOfficialLogo } from '@/lib/data';
 import {
   getInquiries,
@@ -72,10 +76,10 @@ export default function AdminDashboardPage() {
   const [faqQuestion, setFaqQuestion] = useState('');
   const [faqAnswer, setFaqAnswer] = useState('');
 
-  // Active Navigation Tab
+  // Active Navigation Tab (Default: Analytics Overview on login)
   const [activeTab, setActiveTab] = useState<
-    'categories' | 'sub-categories' | 'sub-sub-categories' | 'about-page' | 'services' | 'partner-reviews' | 'key-clients' | 'socials' | 'seo' | 'legal-pages' | 'popup-settings' | 'banners' | 'products' | 'new-product' | 'inquiries' | 'faqs'
-  >('socials');
+    'analytics' | 'categories' | 'sub-categories' | 'about-page' | 'services' | 'partner-reviews' | 'key-clients' | 'socials' | 'seo' | 'legal-pages' | 'popup-settings' | 'banners' | 'products' | 'new-product' | 'inquiries' | 'faqs'
+  >('analytics');
 
   // Mobile drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -83,7 +87,6 @@ export default function AdminDashboardPage() {
   // Modal State for adding items cleanly
   const [showCatModal, setShowCatModal] = useState(false);
   const [showSubModal, setShowSubModal] = useState(false);
-  const [showSubSubModal, setShowSubSubModal] = useState(false);
   const [showServiceModal, setShowServiceModal] = useState(false);
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [showClientModal, setShowClientModal] = useState(false);
@@ -121,12 +124,6 @@ export default function AdminDashboardPage() {
   const [subTargetCatId, setSubTargetCatId] = useState('');
   const [subName, setSubName] = useState('');
 
-  // Form State: Sub-Sub-Category (Target Category, Target Sub-Category, Sub-Sub Name)
-  const [editingSubSubId, setEditingSubSubId] = useState<string | null>(null);
-  const [subSubTargetCatId, setSubSubTargetCatId] = useState('');
-  const [subSubTargetSubId, setSubSubTargetSubId] = useState('');
-  const [subSubName, setSubSubName] = useState('');
-
   // Form State: Banners
   const [editingBannerIdx, setEditingBannerIdx] = useState<number | null>(null);
   const [bannerTitle, setBannerTitle] = useState('');
@@ -141,7 +138,6 @@ export default function AdminDashboardPage() {
   const [name, setName] = useState('');
   const [prodCategory, setProdCategory] = useState('');
   const [prodSubCategory, setProdSubCategory] = useState('');
-  const [prodSubSubCategory, setProdSubSubCategory] = useState('');
   const [shortDesc, setShortDesc] = useState('');
   const [desc, setDesc] = useState('');
   const [mainImage, setMainImage] = useState('');
@@ -279,14 +275,12 @@ export default function AdminDashboardPage() {
         setCategories(list);
         if (list.length > 0) {
           setSubTargetCatId(list[0]._id || list[0].id || list[0].slug);
-          setSubSubTargetCatId(list[0]._id || list[0].id || list[0].slug);
           setProdCategory(list[0].name);
         }
       })
       .catch(() => {
         setCategories(fallbackCategories);
         setSubTargetCatId(fallbackCategories[0].id || fallbackCategories[0].slug);
-        setSubSubTargetCatId(fallbackCategories[0].id || fallbackCategories[0].slug);
         setProdCategory(fallbackCategories[0].name);
       });
 
@@ -508,7 +502,7 @@ export default function AdminDashboardPage() {
   };
 
   const handleOpenEditCategory = (cat: Category) => {
-    setEditingCatId(cat.id || cat.slug);
+    setEditingCatId(cat._id || cat.id || cat.slug);
     setCatName(cat.name);
     setCatImage(cat.image || '');
     setCatBanner(cat.banner || '');
@@ -528,8 +522,8 @@ export default function AdminDashboardPage() {
         const target = categories.find(cat => (cat._id || cat.id || cat.slug) === editingCatId);
         const payload = {
           name: catName.trim(),
-          image: catImage || target?.image,
-          banner: catBanner || target?.banner
+          image: catImage.trim(),
+          banner: catBanner.trim()
         };
         const res = await updateCategory(target?._id || target?.slug || editingCatId, payload);
         const savedCat = res?.data || { ...target, ...payload };
@@ -542,8 +536,8 @@ export default function AdminDashboardPage() {
           id: `cat_${Date.now()}`,
           name: catName.trim(),
           slug,
-          image: catImage || 'https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.19.jpeg',
-          banner: catBanner || 'https://atsenergybd.com/wp-content/uploads/2025/09/WhatsApp-Image-2025-09-07-at-17.26.36-2-768x305.jpeg',
+          image: catImage.trim(),
+          banner: catBanner.trim(),
           subCategoriesList: []
         };
         const res = await createCategory(payload);
@@ -578,6 +572,9 @@ export default function AdminDashboardPage() {
   const handleOpenAddSubCategory = () => {
     setEditingSubId(null);
     setSubName('');
+    if (categories.length > 0 && !categories.some(c => (c._id || c.id || c.slug) === subTargetCatId)) {
+      setSubTargetCatId(categories[0]._id || categories[0].id || categories[0].slug);
+    }
     setShowSubModal(true);
   };
 
@@ -597,23 +594,56 @@ export default function AdminDashboardPage() {
 
     const subSlug = subName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
     const targetCat = categories.find(cat => (cat._id || cat.id || cat.slug) === subTargetCatId);
-    if (!targetCat) return;
+    if (!targetCat) {
+      alert('Selected parent category was not found. Please re-select the parent category.');
+      return;
+    }
 
-    const updatedSubs = editingSubId
-      ? (targetCat.subCategoriesList || []).map(s =>
-          s.id === editingSubId ? { ...s, name: subName.trim(), slug: subSlug } : s
-        )
-      : [
-          ...(targetCat.subCategoriesList || []),
-          { id: `sub_${Date.now()}`, name: subName.trim(), slug: subSlug, subSubCategories: [] }
-        ];
+    const oldParentCat = editingSubId
+      ? categories.find(cat => (cat.subCategoriesList || []).some(s => s.id === editingSubId))
+      : undefined;
+    const isMovingParent = Boolean(
+      editingSubId &&
+      oldParentCat &&
+      (oldParentCat._id || oldParentCat.id || oldParentCat.slug) !== (targetCat._id || targetCat.id || targetCat.slug)
+    );
 
     try {
-      const res = await updateCategory(targetCat._id || targetCat.slug, { subCategoriesList: updatedSubs });
-      const savedCat = res?.data || { ...targetCat, subCategoriesList: updatedSubs };
-      setCategories(categories.map(cat =>
-        (cat._id || cat.id || cat.slug) === subTargetCatId ? savedCat : cat
-      ));
+      if (isMovingParent && oldParentCat) {
+        const oldUpdatedSubs = (oldParentCat.subCategoriesList || []).filter(s => s.id !== editingSubId);
+        const newUpdatedSubs = [
+          ...(targetCat.subCategoriesList || []),
+          { id: editingSubId!, name: subName.trim(), slug: subSlug, subSubCategories: [] }
+        ];
+        const [oldRes, newRes] = await Promise.all([
+          updateCategory(oldParentCat._id || oldParentCat.slug, { subCategoriesList: oldUpdatedSubs }),
+          updateCategory(targetCat._id || targetCat.slug, { subCategoriesList: newUpdatedSubs })
+        ]);
+        const savedOld = oldRes?.data || { ...oldParentCat, subCategoriesList: oldUpdatedSubs };
+        const savedNew = newRes?.data || { ...targetCat, subCategoriesList: newUpdatedSubs };
+        const oldKey = oldParentCat._id || oldParentCat.id || oldParentCat.slug;
+        const newKey = targetCat._id || targetCat.id || targetCat.slug;
+        setCategories(categories.map(cat => {
+          const k = cat._id || cat.id || cat.slug;
+          if (k === oldKey) return savedOld;
+          if (k === newKey) return savedNew;
+          return cat;
+        }));
+      } else {
+        const updatedSubs = editingSubId
+          ? (targetCat.subCategoriesList || []).map(s =>
+              s.id === editingSubId ? { ...s, name: subName.trim(), slug: subSlug } : s
+            )
+          : [
+              ...(targetCat.subCategoriesList || []),
+              { id: `sub_${Date.now()}`, name: subName.trim(), slug: subSlug, subSubCategories: [] }
+            ];
+        const res = await updateCategory(targetCat._id || targetCat.slug, { subCategoriesList: updatedSubs });
+        const savedCat = res?.data || { ...targetCat, subCategoriesList: updatedSubs };
+        setCategories(categories.map(cat =>
+          (cat._id || cat.id || cat.slug) === subTargetCatId ? savedCat : cat
+        ));
+      }
       alert(editingSubId ? 'Sub-Category updated in database!' : 'Sub-Category added to database!');
       setShowSubModal(false);
       setEditingSubId(null);
@@ -636,81 +666,6 @@ export default function AdminDashboardPage() {
         ));
       } catch (err: any) {
         alert('Failed to delete sub-category: ' + (err.response?.data?.message || err.message));
-      }
-    }
-  };
-
-  // 3. ADD / EDIT SUB-SUB-CATEGORY
-  const handleOpenAddSubSubCategory = () => {
-    setEditingSubSubId(null);
-    setSubSubName('');
-    setShowSubSubModal(true);
-  };
-
-  const handleOpenEditSubSubCategory = (parentCatId: string, parentSubId: string, subSub: SubSubCategory) => {
-    setEditingSubSubId(subSub.id);
-    setSubSubTargetCatId(parentCatId);
-    setSubSubTargetSubId(parentSubId);
-    setSubSubName(subSub.name);
-    setShowSubSubModal(true);
-  };
-
-  const handleSaveSubSubCategory = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!subSubTargetCatId || !subSubTargetSubId || !subSubName.trim()) {
-      alert('Please choose Category, Sub-Category and enter Sub-Sub Name!');
-      return;
-    }
-
-    const subSubSlug = subSubName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
-    const targetCat = categories.find(cat => (cat._id || cat.id || cat.slug) === subSubTargetCatId);
-    if (!targetCat) return;
-
-    const updatedSubs = (targetCat.subCategoriesList || []).map(sub => {
-      if (sub.id !== subSubTargetSubId) return sub;
-      const updatedSubSubs = editingSubSubId
-        ? (sub.subSubCategories || []).map(ss =>
-            ss.id === editingSubSubId ? { ...ss, name: subSubName.trim(), slug: subSubSlug } : ss
-          )
-        : [
-            ...(sub.subSubCategories || []),
-            { id: `subsub_${Date.now()}`, name: subSubName.trim(), slug: subSubSlug }
-          ];
-      return { ...sub, subSubCategories: updatedSubSubs };
-    });
-
-    try {
-      const res = await updateCategory(targetCat._id || targetCat.slug, { subCategoriesList: updatedSubs });
-      const savedCat = res?.data || { ...targetCat, subCategoriesList: updatedSubs };
-      setCategories(categories.map(cat =>
-        (cat._id || cat.id || cat.slug) === subSubTargetCatId ? savedCat : cat
-      ));
-      alert(editingSubSubId ? 'Sub-Sub-Category updated in database!' : 'Sub-Sub-Category added to database!');
-      setShowSubSubModal(false);
-      setEditingSubSubId(null);
-      setSubSubName('');
-    } catch (err: any) {
-      alert('Failed to save sub-sub-category: ' + (err.response?.data?.message || err.message));
-    }
-  };
-
-  const handleDeleteSubSubCategory = async (catId: string, subId: string, subSubId: string) => {
-    if (confirm('Delete this Sub-Sub-Category?')) {
-      const targetCat = categories.find(cat => (cat._id || cat.id || cat.slug) === catId);
-      if (!targetCat) return;
-      const updatedSubs = (targetCat.subCategoriesList || []).map(sub =>
-        sub.id === subId
-          ? { ...sub, subSubCategories: (sub.subSubCategories || []).filter(ss => ss.id !== subSubId) }
-          : sub
-      );
-      try {
-        const res = await updateCategory(targetCat._id || targetCat.slug, { subCategoriesList: updatedSubs });
-        const savedCat = res?.data || { ...targetCat, subCategoriesList: updatedSubs };
-        setCategories(categories.map(cat =>
-          (cat._id || cat.id || cat.slug) === catId ? savedCat : cat
-        ));
-      } catch (err: any) {
-        alert('Failed to delete sub-sub-category: ' + (err.response?.data?.message || err.message));
       }
     }
   };
@@ -740,8 +695,10 @@ export default function AdminDashboardPage() {
           const res = await createBanner({ ...payload, order: target?.order ?? editingBannerIdx + 1, isActive: true });
           savedDoc = res?.data || null;
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error('Failed to update banner in DB:', err);
+        alert('Failed to update banner in database: ' + (err.response?.data?.message || err.message));
+        return;
       }
 
       updated = banners.map((b, i) => {
@@ -777,8 +734,10 @@ export default function AdminDashboardPage() {
         if (res?.data) {
           newBanner = res.data;
         }
-      } catch (err) {
+      } catch (err: any) {
         console.error('Failed to save banner in DB:', err);
+        alert('Failed to save banner to database: ' + (err.response?.data?.message || err.message));
+        return;
       }
       updated = [newBanner, ...banners];
       alert('Banner added successfully!');
@@ -1259,7 +1218,6 @@ export default function AdminDashboardPage() {
           name: name.trim(),
           category: prodCategory || existing?.category || 'Electrical Accessories',
           subcategory: prodSubCategory,
-          subSubCategory: prodSubSubCategory,
           brand: productBrand.trim() || 'ATS Energy',
           warranty: productWarranty.trim() || 'Official Company Warranty',
           sizes: parsedSizes.length > 0 ? parsedSizes : [],
@@ -1283,7 +1241,6 @@ export default function AdminDashboardPage() {
           slug: `${slug}-${Date.now().toString().slice(-4)}`,
           category: prodCategory || 'Electrical Accessories',
           subcategory: prodSubCategory,
-          subSubCategory: prodSubSubCategory,
           brand: productBrand.trim() || 'ATS Energy',
           warranty: productWarranty.trim() || 'Official Company Warranty',
           sizes: parsedSizes.length > 0 ? parsedSizes : undefined,
@@ -1334,7 +1291,6 @@ export default function AdminDashboardPage() {
     setName(prod.name);
     setProdCategory(prod.category);
     setProdSubCategory(prod.subcategory || '');
-    setProdSubSubCategory(prod.subSubCategory || '');
     setShortDesc(prod.shortDescription || '');
     setDesc(prod.description || '');
     setMainImage(prod.mainImage || '');
@@ -1390,36 +1346,18 @@ export default function AdminDashboardPage() {
     }
   };
 
-  // Flat lists for Sub and Sub-Sub tables
+  // Flat list for Sub-Categories table
   const allSubCategories = categories.flatMap(cat => 
     (cat.subCategoriesList || []).map(sub => ({
       ...sub,
       parentCatName: cat.name,
-      parentCatId: cat.id || cat.slug
+      parentCatId: cat._id || cat.id || cat.slug
     }))
-  );
-
-  const allSubSubCategories = categories.flatMap(cat => 
-    (cat.subCategoriesList || []).flatMap(sub => 
-      (sub.subSubCategories || []).map(subsub => ({
-        ...subsub,
-        parentCatName: cat.name,
-        parentCatId: cat.id || cat.slug,
-        parentSubName: sub.name,
-        parentSubId: sub.id
-      }))
-    )
   );
 
   // Cascading lists for Product Form
   const prodCatObj = categories.find(c => c.name === prodCategory);
   const prodSubList = prodCatObj?.subCategoriesList || [];
-  const prodSubObj = prodSubList.find(s => s.name === prodSubCategory);
-  const prodSubSubList = prodSubObj?.subSubCategories || [];
-
-  // Sub-Sub Modal helper: target sub list for the chosen category
-  const modalTargetCatObj = categories.find(c => (c.id || c.slug) === subSubTargetCatId);
-  const modalTargetSubList = modalTargetCatObj?.subCategoriesList || [];
 
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-slate-100 text-slate-800 relative">
@@ -1463,6 +1401,24 @@ export default function AdminDashboardPage() {
 
           {/* Sidebar Menu Items: Logical Sectional Grouping with Serial Numbering */}
           <nav className="p-3 space-y-4 overflow-y-auto flex-1 custom-scrollbar">
+
+            {/* OVERVIEW: ANALYTICS */}
+            <div className="space-y-1">
+              <div className="px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-slate-400">
+                Overview
+              </div>
+              <button
+                onClick={() => setActiveTab('analytics')}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition text-left ${
+                  activeTab === 'analytics'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <BarChart3 className={`w-4 h-4 shrink-0 transition ${activeTab === 'analytics' ? 'text-white' : 'text-slate-500'}`} />
+                <span>Analytics Overview</span>
+              </button>
+            </div>
             
             {/* SECTION 1: PRODUCT & CATALOG MANAGEMENT */}
             <div className="space-y-1">
@@ -1520,19 +1476,6 @@ export default function AdminDashboardPage() {
               >
                 <FolderTree className={`w-4 h-4 shrink-0 transition ${activeTab === 'sub-categories' ? 'text-white' : 'text-slate-500'}`} />
                 <span>4. Sub-Categories</span>
-              </button>
-
-              {/* 5. Sub-Sub-Categories */}
-              <button
-                onClick={() => setActiveTab('sub-sub-categories')}
-                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition text-left ${
-                  activeTab === 'sub-sub-categories'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <GitFork className={`w-4 h-4 shrink-0 transition ${activeTab === 'sub-sub-categories' ? 'text-white' : 'text-slate-500'}`} />
-                <span>5. Sub-Sub-Categories</span>
               </button>
             </div>
 
@@ -1779,6 +1722,251 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* ========================================================
+            PAGE 0: ANALYTICS OVERVIEW (Default Landing Page on Login)
+           ======================================================== */}
+        {activeTab === 'analytics' && (() => {
+          const totalProducts = products.length;
+          const featuredProducts = products.filter((p) => p.featured).length;
+          const availableProducts = products.filter((p) => p.isAvailable !== false).length;
+          const totalCategories = categories.length;
+          const totalSubCategories = categories.reduce(
+            (sum, c) => sum + (c.subCategoriesList?.length || c.subcategories?.length || 0),
+            0
+          );
+          const totalInquiries = inquiries.length;
+          const newInquiries = inquiries.filter((i) => !i.status || i.status === 'new').length;
+          const inReviewInquiries = inquiries.filter((i) => i.status === 'in-review' || i.status === 'contacted').length;
+          const closedInquiries = inquiries.filter((i) => i.status === 'closed').length;
+
+          const categoryCounts = categories.map((cat) => {
+            const count = products.filter(
+              (p) =>
+                p.category?.toLowerCase() === cat.slug?.toLowerCase() ||
+                p.category?.toLowerCase() === cat.name?.toLowerCase()
+            ).length;
+            return { name: cat.name, slug: cat.slug, count };
+          });
+          const maxCategoryCount = Math.max(1, ...categoryCounts.map((c) => c.count));
+
+          return (
+            <div className="space-y-6 max-w-6xl">
+              {/* Top KPI Summary Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Total Products
+                    </span>
+                    <Package className="w-4 h-4 text-emerald-600" />
+                  </div>
+                  <div className="mt-3 text-3xl font-black text-slate-900">{totalProducts}</div>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {availableProducts} available &middot; {featuredProducts} featured
+                  </p>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Categories
+                    </span>
+                    <Folder className="w-4 h-4 text-blue-600" />
+                  </div>
+                  <div className="mt-3 text-3xl font-black text-slate-900">{totalCategories}</div>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {totalSubCategories} sub-categories configured
+                  </p>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Customer Inquiries
+                    </span>
+                    <MessageSquare className="w-4 h-4 text-amber-600" />
+                  </div>
+                  <div className="mt-3 text-3xl font-black text-slate-900">{totalInquiries}</div>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {newInquiries} new &middot; {closedInquiries} closed
+                  </p>
+                </div>
+
+                <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Website Content
+                    </span>
+                    <ImageIcon className="w-4 h-4 text-slate-600" />
+                  </div>
+                  <div className="mt-3 text-3xl font-black text-slate-900">
+                    {banners.length + services.length}
+                  </div>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {banners.length} banners &middot; {services.length} services &middot; {faqs.length} FAQs
+                  </p>
+                </div>
+              </div>
+
+              {/* Middle Grid: Category Distribution + Inquiry Status */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                {/* Category Product Breakdown */}
+                <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 shadow-2xs">
+                  <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                    <div>
+                      <h2 className="text-base font-bold text-slate-900">
+                        Products by Category
+                      </h2>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        Distribution of catalog items across main divisions
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setActiveTab('products')}
+                      className="text-xs font-bold text-emerald-700 hover:text-emerald-800"
+                    >
+                      Manage Products &rarr;
+                    </button>
+                  </div>
+
+                  <div className="mt-5 space-y-4">
+                    {categoryCounts.length === 0 ? (
+                      <p className="text-xs text-slate-400 py-6 text-center">No categories found.</p>
+                    ) : (
+                      categoryCounts.map((item) => {
+                        const pct = Math.round((item.count / maxCategoryCount) * 100);
+                        return (
+                          <div key={item.slug || item.name} className="space-y-1.5">
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-semibold text-slate-800 truncate pr-4">
+                                {item.name}
+                              </span>
+                              <span className="font-bold text-slate-600 shrink-0">
+                                {item.count} {item.count === 1 ? 'product' : 'products'}
+                              </span>
+                            </div>
+                            <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-emerald-600 rounded-full transition-all duration-300"
+                                style={{ width: `${Math.max(pct, item.count > 0 ? 6 : 0)}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+
+                {/* Inquiry Breakdown & Recent Inquiries */}
+                <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 shadow-2xs flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                      <div>
+                        <h2 className="text-base font-bold text-slate-900">
+                          Inquiry Pipeline
+                        </h2>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Current status of customer inquiries
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => setActiveTab('inquiries')}
+                        className="text-xs font-bold text-emerald-700 hover:text-emerald-800"
+                      >
+                        View All &rarr;
+                      </button>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+                      <div className="rounded-lg bg-amber-50 border border-amber-200/70 p-3">
+                        <Clock className="w-4 h-4 text-amber-600 mx-auto mb-1" />
+                        <div className="text-lg font-black text-slate-900">{newInquiries}</div>
+                        <div className="text-[11px] font-semibold text-amber-800">New</div>
+                      </div>
+                      <div className="rounded-lg bg-blue-50 border border-blue-200/70 p-3">
+                        <Info className="w-4 h-4 text-blue-600 mx-auto mb-1" />
+                        <div className="text-lg font-black text-slate-900">{inReviewInquiries}</div>
+                        <div className="text-[11px] font-semibold text-blue-800">In Review</div>
+                      </div>
+                      <div className="rounded-lg bg-emerald-50 border border-emerald-200/70 p-3">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 mx-auto mb-1" />
+                        <div className="text-lg font-black text-slate-900">{closedInquiries}</div>
+                        <div className="text-[11px] font-semibold text-emerald-800">Closed</div>
+                      </div>
+                    </div>
+
+                    <div className="mt-5 space-y-2.5">
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                        Recent Inquiries
+                      </p>
+                      {inquiries.length === 0 ? (
+                        <p className="text-xs text-slate-400 py-4 text-center">
+                          No customer inquiries yet.
+                        </p>
+                      ) : (
+                        inquiries.slice(0, 4).map((inq, idx) => (
+                          <div
+                            key={inq._id || inq.id || idx}
+                            className="flex items-center justify-between gap-3 py-2 border-b border-slate-100 last:border-b-0 text-xs"
+                          >
+                            <div className="min-w-0">
+                              <p className="font-bold text-slate-800 truncate">{inq.name}</p>
+                              <p className="text-[11px] text-slate-500 truncate">{inq.phone || inq.email}</p>
+                            </div>
+                            <span
+                              className={`shrink-0 px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                                inq.status === 'closed'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : inq.status === 'in-review' || inq.status === 'contacted'
+                                  ? 'bg-blue-100 text-blue-800'
+                                  : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              {inq.status || 'new'}
+                            </span>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Quick Navigation Shortcuts */}
+              <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs font-bold text-slate-600">Quick Actions:</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => setActiveTab('new-product')}
+                    className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"
+                  >
+                    + Add Product
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('categories')}
+                    className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition"
+                  >
+                    Categories
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('banners')}
+                    className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition"
+                  >
+                    Home Banners
+                  </button>
+                  <button
+                    onClick={() => setActiveTab('about-page')}
+                    className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition"
+                  >
+                    About Page
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
+        {/* ========================================================
             PAGE 1: PRIMARY CATEGORIES (Table + Add Category Button)
            ======================================================== */}
         {activeTab === 'categories' && (
@@ -1813,12 +2001,12 @@ export default function AdminDashboardPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {categories.map((cat) => {
-                    const cId = cat.id || cat.slug;
+                    const cId = cat._id || cat.id || cat.slug;
                     return (
                       <tr key={cId} className="hover:bg-slate-50/80 transition">
                         <td className="py-3 px-5">
                           <img
-                            src={cat.image || 'https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.19.jpeg'}
+                            src={resolveCategoryImage(cat)}
                             alt=""
                             className="w-12 h-12 rounded-xl object-cover border border-slate-200 bg-slate-100"
                           />
@@ -1900,7 +2088,19 @@ export default function AdminDashboardPage() {
 
                     {/* Category Image */}
                     <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                      <label className="block text-[11px] font-bold uppercase text-slate-700">Category Thumbnail Image</label>
+                      <div className="flex items-center justify-between">
+                        <label className="block text-[11px] font-bold uppercase text-slate-700">Category Thumbnail Image</label>
+                        {catImage && (
+                          <button
+                            type="button"
+                            onClick={() => setCatImage('')}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 transition"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Remove Image</span>
+                          </button>
+                        )}
+                      </div>
                       <input
                         type="file"
                         accept="image/*"
@@ -1923,7 +2123,19 @@ export default function AdminDashboardPage() {
 
                     {/* Category Banner */}
                     <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                      <label className="block text-[11px] font-bold uppercase text-slate-700">Category Banner (Header Image)</label>
+                      <div className="flex items-center justify-between">
+                        <label className="block text-[11px] font-bold uppercase text-slate-700">Category Banner (Header Image)</label>
+                        {catBanner && (
+                          <button
+                            type="button"
+                            onClick={() => setCatBanner('')}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 transition"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Remove Banner</span>
+                          </button>
+                        )}
+                      </div>
                       <input
                         type="file"
                         accept="image/*"
@@ -1994,14 +2206,13 @@ export default function AdminDashboardPage() {
                   <tr className="bg-slate-100/70 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-bold">
                     <th className="py-3.5 px-5">Sub-Category Name</th>
                     <th className="py-3.5 px-5">Parent Category</th>
-                    <th className="py-3.5 px-5">Sub-Sub Count</th>
                     <th className="py-3.5 px-5 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {allSubCategories.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="py-8 text-center text-slate-400">
+                      <td colSpan={3} className="py-8 text-center text-slate-400">
                         No sub-categories created yet. Click &quot;+ Add Sub-Category&quot; above.
                       </td>
                     </tr>
@@ -2018,19 +2229,6 @@ export default function AdminDashboardPage() {
                           <span className="inline-block px-3 py-1 bg-emerald-50 text-emerald-900 font-bold rounded-lg text-xs border border-emerald-200">
                             {sub.parentCatName}
                           </span>
-                        </td>
-                        <td className="py-3 px-5">
-                          <button
-                            onClick={() => {
-                              setSubSubTargetCatId(sub.parentCatId);
-                              setSubSubTargetSubId(sub.id);
-                              setActiveTab('sub-sub-categories');
-                            }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-bold rounded-lg text-xs"
-                          >
-                            <span>{sub.subSubCategories?.length || 0} Sub-Sub Items</span>
-                            <ChevronRight className="w-3.5 h-3.5" />
-                          </button>
                         </td>
                         <td className="py-3 px-5 text-right">
                           <div className="flex items-center justify-end gap-1">
@@ -2084,9 +2282,12 @@ export default function AdminDashboardPage() {
                         onChange={e => setSubTargetCatId(e.target.value)}
                         className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
                       >
-                        {categories.map((c) => (
-                          <option key={c.id || c.slug} value={c.id || c.slug}>{c.name}</option>
-                        ))}
+                        {categories.map((c) => {
+                          const cId = c._id || c.id || c.slug;
+                          return (
+                            <option key={cId} value={cId}>{c.name}</option>
+                          );
+                        })}
                       </select>
                     </div>
 
@@ -2117,177 +2318,6 @@ export default function AdminDashboardPage() {
                         className="px-6 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white shadow"
                       >
                         Save Sub-Category
-                      </button>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ========================================================
-            PAGE 3: SUB-SUB-CATEGORIES (Table + Add Button)
-           ======================================================== */}
-        {activeTab === 'sub-sub-categories' && (
-          <div className="space-y-6 max-w-6xl">
-            {/* Header with "Add Sub-Sub-Category" Button */}
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <h2 className="text-lg font-bold text-slate-900">Sub-Sub-Categories Directory</h2>
-                <p className="text-xs text-slate-500 mt-0.5">Level-3 granular product categorization</p>
-              </div>
-
-              <button
-                onClick={handleOpenAddSubSubCategory}
-                className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-sm transition"
-              >
-                <PlusCircle className="w-4 h-4" />
-                <span>+ Add Sub-Sub-Category</span>
-              </button>
-            </div>
-
-            {/* Sub-Sub Table */}
-            <div className="bg-white border border-slate-200 rounded-2xl overflow-x-auto shadow-sm">
-              <table className="w-full min-w-[640px] text-left text-xs">
-                <thead>
-                  <tr className="bg-slate-100/70 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-bold">
-                    <th className="py-3.5 px-5">Sub-Sub-Category Name</th>
-                    <th className="py-3.5 px-5">Parent Sub-Category</th>
-                    <th className="py-3.5 px-5">Root Category</th>
-                    <th className="py-3.5 px-5 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {allSubSubCategories.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="py-8 text-center text-slate-400">
-                        No sub-sub-categories created yet. Click &quot;+ Add Sub-Sub-Category&quot; above.
-                      </td>
-                    </tr>
-                  ) : (
-                    allSubSubCategories.map((subsub) => (
-                      <tr key={subsub.id} className="hover:bg-slate-50/80 transition">
-                        <td className="py-3 px-5">
-                          <span className="font-bold text-slate-900 text-sm flex items-center gap-2">
-                            <GitFork className="w-4 h-4 text-emerald-600" />
-                            <span>{subsub.name}</span>
-                          </span>
-                        </td>
-                        <td className="py-3 px-5">
-                          <span className="inline-block px-3 py-1 bg-blue-50 text-blue-900 font-bold rounded-lg text-xs border border-blue-200">
-                            {subsub.parentSubName}
-                          </span>
-                        </td>
-                        <td className="py-3 px-5">
-                          <span className="inline-block px-3 py-1 bg-emerald-50 text-emerald-900 font-bold rounded-lg text-xs border border-emerald-200">
-                            {subsub.parentCatName}
-                          </span>
-                        </td>
-                        <td className="py-3 px-5 text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <button
-                              onClick={() => handleOpenEditSubSubCategory(subsub.parentCatId, subsub.parentSubId, subsub)}
-                              className="p-2 text-emerald-600 hover:bg-emerald-50 rounded-lg transition"
-                              title="Edit Sub-Sub-Category"
-                            >
-                              <Edit2 className="w-4 h-4" />
-                            </button>
-                            <button
-                              onClick={() => handleDeleteSubSubCategory(subsub.parentCatId, subsub.parentSubId, subsub.id)}
-                              className="p-2 text-rose-600 hover:bg-rose-50 rounded-lg transition"
-                              title="Delete Sub-Sub-Category"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Modal: Add/Edit Sub-Sub-Category */}
-            {showSubSubModal && (
-              <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-                <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full p-6 sm:p-8 space-y-5 animate-in fade-in zoom-in-95 duration-200">
-                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <h3 className="text-base font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                      <GitFork className="w-5 h-5 text-emerald-600" />
-                      <span>{editingSubSubId ? 'Edit Sub-Sub-Category' : 'Add Sub-Sub-Category'}</span>
-                    </h3>
-                    <button
-                      onClick={() => setShowSubSubModal(false)}
-                      className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
-                    >
-                      <X className="w-5 h-5" />
-                    </button>
-                  </div>
-
-                  <form onSubmit={handleSaveSubSubCategory} className="space-y-4">
-                    <div>
-                      <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
-                        1. Select Category *
-                      </label>
-                      <select
-                        value={subSubTargetCatId}
-                        onChange={e => {
-                          setSubSubTargetCatId(e.target.value);
-                          setSubSubTargetSubId('');
-                        }}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                      >
-                        {categories.map((c) => (
-                          <option key={c.id || c.slug} value={c.id || c.slug}>{c.name}</option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
-                        2. Select Sub-Category *
-                      </label>
-                      <select
-                        value={subSubTargetSubId}
-                        onChange={e => setSubSubTargetSubId(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                      >
-                        <option value="">-- Choose Sub-Category --</option>
-                        {modalTargetSubList.map((s) => (
-                          <option key={s.id} value={s.id}>{s.name}</option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
-                        3. Sub-Sub-Category Name *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. 5W to 12W Bulbs, 1-2 Gang Plates"
-                        value={subSubName}
-                        onChange={e => setSubSubName(e.target.value)}
-                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                      />
-                    </div>
-
-                    <div className="flex justify-end gap-2 pt-2">
-                      <button
-                        type="button"
-                        onClick={() => setShowSubSubModal(false)}
-                        className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="submit"
-                        className="px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow"
-                      >
-                        Save Sub-Sub-Category
                       </button>
                     </div>
                   </form>
@@ -2559,6 +2589,156 @@ export default function AdminDashboardPage() {
                       />
                     </div>
                   ))}
+                </div>
+              </div>
+
+              {/* Section 6: CEO & Message */}
+              <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
+                <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2">
+                  6. CEO &amp; Message
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-700 mb-1">CEO Name</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Md. Rahman"
+                      value={aboutData.ceoName ?? ''}
+                      onChange={e => setAboutData({ ...aboutData, ceoName: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Designation / Title</label>
+                    <input
+                      type="text"
+                      placeholder="Chief Executive Officer (CEO)"
+                      value={aboutData.ceoTitle ?? ''}
+                      onChange={e => setAboutData({ ...aboutData, ceoTitle: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-bold uppercase text-slate-700">CEO Photo (Upload or URL)</label>
+                    {aboutData.ceoImage && (
+                      <button
+                        type="button"
+                        onClick={() => setAboutData({ ...aboutData, ceoImage: '' })}
+                        className="text-[11px] font-bold text-rose-600 hover:underline"
+                      >
+                        Remove Photo
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                    <label className="flex items-center justify-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 border-dashed rounded-xl cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-600 transition">
+                      <Upload className="w-4 h-4 text-emerald-600" />
+                      <span>Choose CEO Photo</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={e => handleImageFile(e, (val) => setAboutData({ ...aboutData, ceoImage: val }))}
+                      />
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Or paste CEO image URL"
+                      value={(aboutData.ceoImage || '').startsWith('data:') ? '' : (aboutData.ceoImage || '')}
+                      onChange={e => setAboutData({ ...aboutData, ceoImage: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900"
+                    />
+                  </div>
+                  {aboutData.ceoImage && (
+                    <img src={aboutData.ceoImage} alt="CEO" className="mt-2 w-16 h-16 rounded-xl object-cover border border-slate-200" />
+                  )}
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-700 mb-1">CEO Message (বার্তা)</label>
+                  <textarea
+                    rows={4}
+                    placeholder="Write CEO's message here..."
+                    value={aboutData.ceoMessage ?? ''}
+                    onChange={e => setAboutData({ ...aboutData, ceoMessage: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+              </div>
+
+              {/* Section 7: Managing Director & Message */}
+              <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
+                <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2">
+                  7. Managing Director &amp; Message
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Managing Director Name</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Md. Karim"
+                      value={aboutData.mdName ?? ''}
+                      onChange={e => setAboutData({ ...aboutData, mdName: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Designation / Title</label>
+                    <input
+                      type="text"
+                      placeholder="Managing Director (MD)"
+                      value={aboutData.mdTitle ?? ''}
+                      onChange={e => setAboutData({ ...aboutData, mdTitle: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-bold uppercase text-slate-700">Managing Director Photo (Upload or URL)</label>
+                    {aboutData.mdImage && (
+                      <button
+                        type="button"
+                        onClick={() => setAboutData({ ...aboutData, mdImage: '' })}
+                        className="text-[11px] font-bold text-rose-600 hover:underline"
+                      >
+                        Remove Photo
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                    <label className="flex items-center justify-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 border-dashed rounded-xl cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-600 transition">
+                      <Upload className="w-4 h-4 text-blue-600" />
+                      <span>Choose MD Photo</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={e => handleImageFile(e, (val) => setAboutData({ ...aboutData, mdImage: val }))}
+                      />
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="Or paste MD image URL"
+                      value={(aboutData.mdImage || '').startsWith('data:') ? '' : (aboutData.mdImage || '')}
+                      onChange={e => setAboutData({ ...aboutData, mdImage: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900"
+                    />
+                  </div>
+                  {aboutData.mdImage && (
+                    <img src={aboutData.mdImage} alt="Managing Director" className="mt-2 w-16 h-16 rounded-xl object-cover border border-slate-200" />
+                  )}
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Managing Director Message (বার্তা)</label>
+                  <textarea
+                    rows={4}
+                    placeholder="Write Managing Director's message here..."
+                    value={aboutData.mdMessage ?? ''}
+                    onChange={e => setAboutData({ ...aboutData, mdMessage: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
                 </div>
               </div>
 
@@ -4409,7 +4589,7 @@ export default function AdminDashboardPage() {
             <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
               <h3 className="text-xs font-bold uppercase text-emerald-600">1. Dependent Category Mapping</h3>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Category *</label>
                   <select
@@ -4417,13 +4597,12 @@ export default function AdminDashboardPage() {
                     onChange={e => {
                       setProdCategory(e.target.value);
                       setProdSubCategory('');
-                      setProdSubSubCategory('');
                     }}
                     className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   >
                     <option value="">-- Choose Category --</option>
                     {categories.map((c) => (
-                      <option key={c.id || c.slug} value={c.name}>{c.name}</option>
+                      <option key={c._id || c.id || c.slug} value={c.name}>{c.name}</option>
                     ))}
                   </select>
                 </div>
@@ -4433,30 +4612,12 @@ export default function AdminDashboardPage() {
                   <select
                     value={prodSubCategory}
                     disabled={!prodCategory || prodSubList.length === 0}
-                    onChange={e => {
-                      setProdSubCategory(e.target.value);
-                      setProdSubSubCategory('');
-                    }}
+                    onChange={e => setProdSubCategory(e.target.value)}
                     className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-40"
                   >
                     <option value="">-- Choose Sub-Category --</option>
                     {prodSubList.map((s) => (
                       <option key={s.id} value={s.name}>{s.name}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Sub-Sub-Category</label>
-                  <select
-                    value={prodSubSubCategory}
-                    disabled={!prodSubCategory || prodSubSubList.length === 0}
-                    onChange={e => setProdSubSubCategory(e.target.value)}
-                    className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:opacity-40"
-                  >
-                    <option value="">-- Choose Sub-Sub-Category --</option>
-                    {prodSubSubList.map((ss) => (
-                      <option key={ss.id} value={ss.name}>{ss.name}</option>
                     ))}
                   </select>
                 </div>

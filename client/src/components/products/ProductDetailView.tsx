@@ -85,26 +85,26 @@ export default function ProductDetailView({ product, similarProducts }: ProductD
                     key={idx}
                     type="button"
                     onClick={() => setSelectedImage(img)}
-                    className={`w-14 h-14 sm:w-16 sm:h-16 rounded-xl border-2 p-1 transition-all flex items-center justify-center bg-white ${
+                    className={`w-14 h-14 sm:w-16 sm:h-16 rounded-xl border-2 p-0 overflow-hidden transition-all flex items-center justify-center bg-white ${
                       isSelected ? 'border-sky-700 shadow-md ring-2 ring-sky-700/20' : 'border-slate-200 hover:border-slate-400'
                     }`}
                   >
                     <img 
                       src={img} 
                       alt="" 
-                      className="w-full h-full object-contain"
+                      className="w-full h-full object-cover"
                     />
                   </button>
                 );
               })}
             </div>
 
-            {/* Main Stage Image (Compact Box: max-w-[340px] to max-w-[380px]) */}
-            <div className="order-1 sm:order-2 w-full max-w-[340px] sm:max-w-[360px] aspect-square border border-slate-200/80 rounded-2xl p-5 flex items-center justify-center bg-white shadow-xs hover:shadow-sm transition mx-auto">
+            {/* Main Stage Image (Zero padding, full-bleed) */}
+            <div className="order-1 sm:order-2 w-full max-w-[340px] sm:max-w-[360px] aspect-square border border-slate-200/80 rounded-2xl p-0 overflow-hidden flex items-center justify-center bg-white shadow-xs hover:shadow-sm transition mx-auto">
               <img
                 src={selectedImage}
                 alt={product.name}
-                className="max-h-[85%] max-w-[85%] object-contain transition duration-300"
+                className="w-full h-full object-cover transition duration-300"
               />
             </div>
           </div>

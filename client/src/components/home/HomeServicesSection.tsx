@@ -22,17 +22,29 @@ export default function HomeServicesSection({ initialServices }: HomeServicesSec
   const [displayedTitle, setDisplayedTitle] = useState('');
   const [displayedDesc, setDisplayedDesc] = useState('');
 
-  // Load services from database API
+  // Load services from database API and re-sync on tab focus
   useEffect(() => {
+    const fetchLatest = () => {
+      getSetting<ServiceItem[]>('services').then((data) => {
+        if (Array.isArray(data) && data.length > 0) {
+          setServices(data);
+        }
+      });
+    };
     if (initialServices && initialServices.length > 0) {
       setServices(initialServices);
-      return;
+    } else {
+      fetchLatest();
     }
-    getSetting<ServiceItem[]>('services').then((data) => {
-      if (Array.isArray(data) && data.length > 0) {
-        setServices(data);
-      }
-    });
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') fetchLatest();
+    };
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [initialServices]);
 
   // Typewriter animation trigger & wait 5 seconds AFTER description completes

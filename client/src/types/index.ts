@@ -179,4 +179,12 @@ export interface AboutContent {
   rightChoiceSubtitle?: string;
   rightChoiceTitle?: string;
   rightChoiceCards?: RightChoiceItem[];
+  ceoName?: string;
+  ceoTitle?: string;
+  ceoImage?: string;
+  ceoMessage?: string;
+  mdName?: string;
+  mdTitle?: string;
+  mdImage?: string;
+  mdMessage?: string;
 }

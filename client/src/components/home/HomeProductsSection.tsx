@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import ProductCard from '@/components/ui/ProductCard';
 import { Product } from '@/types';
+import { getProducts, getAllSettings } from '@/lib/api';
 
 interface HomeProductsSectionProps {
   initialProducts: Product[];
@@ -34,6 +35,26 @@ export default function HomeProductsSection({
     if (initialBanner) setProductSectionBanner(initialBanner);
     if (initialBannerLink) setProductSectionBannerLink(initialBannerLink);
   }, [initialBanner, initialBannerLink]);
+
+  useEffect(() => {
+    const syncLatest = () => {
+      if (document.visibilityState === 'visible') {
+        getProducts().then((latest) => {
+          if (Array.isArray(latest)) setProducts(latest);
+        });
+        getAllSettings().then((settings) => {
+          if (settings.product_section_banner) setProductSectionBanner(settings.product_section_banner);
+          if (settings.product_section_banner_link) setProductSectionBannerLink(settings.product_section_banner_link);
+        });
+      }
+    };
+    window.addEventListener('focus', syncLatest);
+    document.addEventListener('visibilitychange', syncLatest);
+    return () => {
+      window.removeEventListener('focus', syncLatest);
+      document.removeEventListener('visibilitychange', syncLatest);
+    };
+  }, []);
 
   return (
     <section className="py-8 sm:py-16 bg-slate-50 border-b border-slate-200">

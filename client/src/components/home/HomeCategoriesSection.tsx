@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Category } from '@/types';
+import { getCategories } from '@/lib/api';
+import { resolveCategoryImage } from '@/lib/categoryAssets';
 
 interface HomeCategoriesSectionProps {
   initialCategories: Category[];
@@ -14,6 +16,22 @@ export default function HomeCategoriesSection({ initialCategories }: HomeCategor
   useEffect(() => {
     setCategories(initialCategories);
   }, [initialCategories]);
+
+  useEffect(() => {
+    const syncLatest = () => {
+      if (document.visibilityState === 'visible') {
+        getCategories().then((latest) => {
+          if (Array.isArray(latest) && latest.length > 0) setCategories(latest);
+        });
+      }
+    };
+    window.addEventListener('focus', syncLatest);
+    document.addEventListener('visibilitychange', syncLatest);
+    return () => {
+      window.removeEventListener('focus', syncLatest);
+      document.removeEventListener('visibilitychange', syncLatest);
+    };
+  }, []);
 
   // Show only 5 categories in a single clean row
   const displayCategories = categories.slice(0, 5);
@@ -33,7 +51,7 @@ export default function HomeCategoriesSection({ initialCategories }: HomeCategor
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 lg:gap-6">
           {displayCategories.map((cat, idx) => {
             const targetUrl = `/products?category=${encodeURIComponent(cat.slug || cat.name)}`;
-            const imageSrc = cat.image || 'https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.19.jpeg';
+            const imageSrc = resolveCategoryImage(cat);
 
             return (
               <Link

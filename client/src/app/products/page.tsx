@@ -1,7 +1,7 @@
 import { getProducts, getCategories } from '@/lib/api';
 import ProductsCatalogClient from '@/components/products/ProductsCatalogClient';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 30;
 
 interface ProductsPageProps {
   searchParams: Promise<{
