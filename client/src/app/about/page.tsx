@@ -88,17 +88,17 @@ export default function AboutPage() {
               {/* Tagline Badge with Electric Energy Icon */}
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/70 border border-emerald-400/30 text-emerald-300 text-xs font-semibold">
                 <Sparkles className="w-3.5 h-3.5 text-[#86B817]" />
-                <span>{about.tagline || 'Who we are >'}</span>
+                <span>{about.heroBadge || about.tagline || 'Who we are >'}</span>
               </div>
 
               {/* Main Heading */}
               <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-[1.18]">
-                Pioneering Certified Electrical &amp; Solar Solutions
+                {about.heroTitle || 'Pioneering Certified Electrical & Solar Solutions'}
               </h1>
 
               {/* Subtitle / Description */}
               <p className="text-xs sm:text-sm md:text-base text-slate-200/90 leading-relaxed max-w-xl font-normal">
-                From precision switchgear to heavy-gauge pure copper cables and commercial solar arrays, discover the corporate vision powering modern infrastructure across Bangladesh.
+                {about.heroSubtitle || 'From precision switchgear to heavy-gauge pure copper cables and commercial solar arrays, discover the corporate vision powering modern infrastructure across Bangladesh.'}
               </p>
             </div>
 

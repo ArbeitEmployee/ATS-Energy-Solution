@@ -2423,6 +2423,45 @@ export default function AdminDashboardPage() {
             </div>
 
             <form onSubmit={handleSaveAbout} className="space-y-6">
+              {/* Section 0: Top Hero Banner Texts */}
+              <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
+                <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2">
+                  Top Hero Banner Texts
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Hero Badge Text</label>
+                    <input
+                      type="text"
+                      placeholder="Who we are >"
+                      value={aboutData.heroBadge ?? aboutData.tagline ?? 'Who we are >'}
+                      onChange={e => setAboutData({ ...aboutData, heroBadge: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Hero Main Heading</label>
+                    <input
+                      type="text"
+                      placeholder="Pioneering Certified Electrical & Solar Solutions"
+                      value={aboutData.heroTitle ?? 'Pioneering Certified Electrical & Solar Solutions'}
+                      onChange={e => setAboutData({ ...aboutData, heroTitle: e.target.value })}
+                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Hero Description</label>
+                  <textarea
+                    rows={3}
+                    placeholder="From precision switchgear to heavy-gauge pure copper cables..."
+                    value={aboutData.heroSubtitle ?? 'From precision switchgear to heavy-gauge pure copper cables and commercial solar arrays, discover the corporate vision powering modern infrastructure across Bangladesh.'}
+                    onChange={e => setAboutData({ ...aboutData, heroSubtitle: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+              </div>
+
               {/* Section 1: Main Intro & Image */}
               <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
                 <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2">

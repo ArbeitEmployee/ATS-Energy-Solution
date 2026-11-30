@@ -21,6 +21,29 @@ export default function PartnerReviewsAndClients({
   const [clients, setClients] = useState<KeyClient[]>(
     initialClients && initialClients.length > 0 ? initialClients : fallbackKeyClients
   );
+  const [reviewPage, setReviewPage] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+
+  const REVIEWS_PER_PAGE = 8;
+  const totalReviewPages = Math.max(1, Math.ceil(reviews.length / REVIEWS_PER_PAGE));
+
+  useEffect(() => {
+    if (reviewPage >= totalReviewPages) {
+      setReviewPage(0);
+    }
+  }, [reviewPage, totalReviewPages]);
+
+  useEffect(() => {
+    if (totalReviewPages <= 1 || isPaused) return;
+    const timer = setInterval(() => {
+      setReviewPage((prev) => (prev + 1) % totalReviewPages);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [totalReviewPages, isPaused]);
+
+  const startIndex = (reviewPage % totalReviewPages) * REVIEWS_PER_PAGE;
+  const visibleReviews = reviews.slice(startIndex, startIndex + REVIEWS_PER_PAGE);
 
   useEffect(() => {
     const fetchLatest = () => {
@@ -67,53 +90,89 @@ export default function PartnerReviewsAndClients({
           </p>
         </div>
 
-        {/* Reviews Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
-          {reviews.map((rev, idx) => (
-            <div
-              key={rev.id || rev._id || idx}
-              className="bg-white rounded-3xl border border-slate-200/90 p-6 flex flex-col justify-between shadow-sm hover:shadow-lg transition duration-300 relative group"
-            >
-              <div className="absolute top-5 right-5 text-emerald-500/20 group-hover:text-emerald-500/40 transition">
-                <Quote className="w-8 h-8" />
-              </div>
+        {/* Reviews Grid (8 cards per page, auto-rotates every 5s) */}
+        <div
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          className="mb-20"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {visibleReviews.map((rev, idx) => {
+              const imgKey = String(rev.id || rev._id || `${startIndex + idx}`);
+              const showImage = Boolean(rev.image) && !failedImages[imgKey];
 
-              <div>
-                {/* 5-Star Rating */}
-                <div className="flex items-center gap-1 text-amber-500 mb-4 text-xs">
-                  {[...Array(rev.rating || 5)].map((_, i) => (
-                    <span key={i}>★</span>
-                  ))}
-                </div>
+              return (
+                <div
+                  key={imgKey}
+                  className="bg-white rounded-3xl border border-slate-200/90 p-7 min-h-[240px] flex flex-col justify-between shadow-sm hover:shadow-lg transition duration-300 relative group"
+                >
+                  <div className="absolute top-5 right-5 text-emerald-500/20 group-hover:text-emerald-500/40 transition">
+                    <Quote className="w-8 h-8" />
+                  </div>
 
-                {/* Quote */}
-                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed italic mb-6">
-                  {rev.quote}
-                </p>
-              </div>
+                  <div>
+                    {/* 5-Star Rating */}
+                    <div className="flex items-center gap-1 text-amber-500 mb-4 text-xs">
+                      {[...Array(rev.rating || 5)].map((_, i) => (
+                        <span key={i}>★</span>
+                      ))}
+                    </div>
 
-              {/* Author Profile */}
-              <div className="flex items-center gap-3.5 pt-4 border-t border-slate-100 mt-auto">
-                <div className="w-14 h-14 rounded-full bg-slate-100 border-2 border-emerald-500/20 shadow-sm overflow-hidden flex items-center justify-center shrink-0 ring-2 ring-slate-100">
-                  {rev.image ? (
-                    <img src={rev.image} alt={rev.author} className="w-full h-full object-cover object-center" />
-                  ) : (
-                    <span className="font-extrabold text-base text-emerald-600 bg-emerald-50 w-full h-full flex items-center justify-center">
-                      {rev.author.charAt(0)}
-                    </span>
-                  )}
+                    {/* Quote */}
+                    <p className="text-xs sm:text-sm text-slate-700 leading-relaxed italic mb-6">
+                      {rev.quote}
+                    </p>
+                  </div>
+
+                  {/* Author Profile */}
+                  <div className="flex items-center gap-3.5 pt-4 border-t border-slate-100 mt-auto">
+                    <div className="w-14 h-14 rounded-full bg-slate-100 border-2 border-emerald-500/20 shadow-sm overflow-hidden flex items-center justify-center shrink-0 ring-2 ring-slate-100">
+                      {showImage ? (
+                        <img
+                          src={rev.image}
+                          alt={rev.author}
+                          onError={() =>
+                            setFailedImages((prev) => ({ ...prev, [imgKey]: true }))
+                          }
+                          className="w-full h-full object-cover object-center"
+                        />
+                      ) : (
+                        <span className="font-extrabold text-base text-emerald-600 bg-emerald-50 w-full h-full flex items-center justify-center">
+                          {rev.author.charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="font-extrabold text-slate-900 text-sm sm:text-base leading-snug truncate" title={rev.author}>
+                        {rev.author}
+                      </span>
+                      <span className="text-xs text-slate-500 font-medium truncate" title={rev.designation || 'Dealer / Partner'}>
+                        {rev.designation || 'Dealer / Partner'}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex flex-col min-w-0">
-                  <span className="font-extrabold text-slate-900 text-sm sm:text-base leading-snug truncate" title={rev.author}>
-                    {rev.author}
-                  </span>
-                  <span className="text-xs text-slate-500 font-medium truncate" title={rev.designation || 'Dealer / Partner'}>
-                    {rev.designation || 'Dealer / Partner'}
-                  </span>
-                </div>
-              </div>
+              );
+            })}
+          </div>
+
+          {totalReviewPages > 1 && (
+            <div className="flex items-center justify-center gap-2 mt-8">
+              {Array.from({ length: totalReviewPages }).map((_, pageIdx) => (
+                <button
+                  key={pageIdx}
+                  type="button"
+                  onClick={() => setReviewPage(pageIdx)}
+                  aria-label={`Show partner reviews page ${pageIdx + 1}`}
+                  className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    pageIdx === reviewPage
+                      ? 'w-8 bg-emerald-600'
+                      : 'w-2.5 bg-slate-300 hover:bg-slate-400'
+                  }`}
+                />
+              ))}
             </div>
-          ))}
+          )}
         </div>
 
         {/* ========================================================

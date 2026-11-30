@@ -3,18 +3,24 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Phone, Mail, MapPin, ArrowRight, ShieldCheck } from 'lucide-react';
-import { atsOfficialLogo, fallbackSocialMedia } from '@/lib/data';
-import { getSetting } from '@/lib/api';
+import { atsOfficialLogo, fallbackSocialMedia, fallbackCategories } from '@/lib/data';
+import { getSetting, getCategories } from '@/lib/api';
 import { normalizeWhatsAppUrl, normalizeSocialUrl } from '@/lib/socialLinks';
-import { SocialMediaLinks } from '@/types';
+import { SocialMediaLinks, Category } from '@/types';
 import { FacebookIcon, WhatsAppIcon, InstagramIcon, YoutubeIcon, LinkedinIcon, TwitterXIcon } from '@/components/ui/SocialIcons';
 
 export default function Footer() {
   const [socials, setSocials] = useState<SocialMediaLinks>(fallbackSocialMedia);
+  const [categories, setCategories] = useState<Category[]>(fallbackCategories);
 
   useEffect(() => {
     getSetting<SocialMediaLinks>('socials').then((data) => {
       if (data) setSocials(data);
+    });
+    getCategories().then((data) => {
+      if (Array.isArray(data) && data.length > 0) {
+        setCategories(data);
+      }
     });
   }, []);
 
@@ -107,42 +113,23 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Core Product Lines */}
+        {/* All Product Categories (Names Only) */}
         <div>
           <h4 className="text-white text-sm font-bold uppercase tracking-wider mb-4 border-l-2 border-emerald-500 pl-3">
             Our Products
           </h4>
           <ul className="space-y-2.5 text-sm">
-            <li>
-              <Link href="/products?category=lighting-solutions" className="hover:text-emerald-400 transition flex items-center gap-1.5">
-                <ArrowRight className="w-3.5 h-3.5 text-emerald-500" />
-                ATS AC &amp; Emergency LED Lights
-              </Link>
-            </li>
-            <li>
-              <Link href="/products?category=electrical-accessories" className="hover:text-emerald-400 transition flex items-center gap-1.5">
-                <ArrowRight className="w-3.5 h-3.5 text-emerald-500" />
-                Gang Switches &amp; Piano Sockets
-              </Link>
-            </li>
-            <li>
-              <Link href="/products?category=electrical-accessories" className="hover:text-emerald-400 transition flex items-center gap-1.5">
-                <ArrowRight className="w-3.5 h-3.5 text-emerald-500" />
-                Circuit Breakers (MCB) &amp; Main Switches
-              </Link>
-            </li>
-            <li>
-              <Link href="/products?category=wiring-cables" className="hover:text-emerald-400 transition flex items-center gap-1.5">
-                <ArrowRight className="w-3.5 h-3.5 text-emerald-500" />
-                ATS Electric Cables &amp; Copper Wires
-              </Link>
-            </li>
-            <li>
-              <Link href="/products?category=solar-energy-systems" className="hover:text-emerald-400 transition flex items-center gap-1.5">
-                <ArrowRight className="w-3.5 h-3.5 text-emerald-500" />
-                Solar Panels &amp; Auto Charge Controllers
-              </Link>
-            </li>
+            {categories.slice(0, 5).map((cat, idx) => (
+              <li key={cat._id || cat.id || cat.slug || idx}>
+                <Link
+                  href={`/products?category=${encodeURIComponent(cat.slug || cat.name)}`}
+                  className="hover:text-emerald-400 transition flex items-center gap-1.5"
+                >
+                  <ArrowRight className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                  <span>{cat.name}</span>
+                </Link>
+              </li>
+            ))}
           </ul>
         </div>
 

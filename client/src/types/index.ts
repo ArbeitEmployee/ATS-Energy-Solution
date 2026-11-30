@@ -169,6 +169,9 @@ export interface LeadershipMember {
 }
 
 export interface AboutContent {
+  heroBadge?: string;
+  heroTitle?: string;
+  heroSubtitle?: string;
   tagline: string;
   title: string;
   aboutText: string;
