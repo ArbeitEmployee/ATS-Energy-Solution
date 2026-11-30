@@ -56,7 +56,7 @@ export default function ProductDetailView({ product, similarProducts }: ProductD
           {/* Left Column: Thumbnails + Main Preview (lg:col-span-5) */}
           <div className="lg:col-span-5 flex flex-col sm:flex-row gap-3 items-start justify-center">
             {/* Thumbnails (vertical on sm screen) */}
-            <div className="flex sm:flex-col gap-2.5 order-2 sm:order-1 overflow-x-auto sm:overflow-visible shrink-0 pb-2 sm:pb-0">
+            <div className="flex sm:flex-col gap-2.5 order-2 sm:order-1 w-full sm:w-auto justify-center sm:justify-start overflow-x-auto sm:overflow-visible shrink-0 pb-2 sm:pb-0">
               {images.map((img, idx) => {
                 const isSelected = selectedImage === img;
                 return (
@@ -172,11 +172,11 @@ export default function ProductDetailView({ product, similarProducts }: ProductD
            ========================================================= */}
         <div className="pt-2 mb-16">
           {/* Tab Headers */}
-          <div className="flex items-center gap-8 border-b border-slate-200 pb-3 mb-6">
+          <div className="flex items-center gap-5 sm:gap-8 border-b border-slate-200 pb-3 mb-6 overflow-x-auto whitespace-nowrap">
             <button
               type="button"
               onClick={() => setActiveTab('description')}
-              className={`text-sm font-bold relative transition pb-2 -mb-3 ${
+              className={`shrink-0 text-sm font-bold relative transition pb-2 -mb-3 ${
                 activeTab === 'description' 
                   ? 'text-sky-900 border-b-2 border-sky-800' 
                   : 'text-slate-500 hover:text-slate-800'
@@ -187,7 +187,7 @@ export default function ProductDetailView({ product, similarProducts }: ProductD
             <button
               type="button"
               onClick={() => setActiveTab('spec')}
-              className={`text-sm font-bold relative transition pb-2 -mb-3 ${
+              className={`shrink-0 text-sm font-bold relative transition pb-2 -mb-3 ${
                 activeTab === 'spec' 
                   ? 'text-sky-900 border-b-2 border-sky-800' 
                   : 'text-slate-500 hover:text-slate-800'
@@ -198,7 +198,7 @@ export default function ProductDetailView({ product, similarProducts }: ProductD
             <button
               type="button"
               onClick={() => setActiveTab('features')}
-              className={`text-sm font-bold relative transition pb-2 -mb-3 ${
+              className={`shrink-0 text-sm font-bold relative transition pb-2 -mb-3 ${
                 activeTab === 'features' 
                   ? 'text-sky-900 border-b-2 border-sky-800' 
                   : 'text-slate-500 hover:text-slate-800'
@@ -210,7 +210,7 @@ export default function ProductDetailView({ product, similarProducts }: ProductD
               <button
                 type="button"
                 onClick={() => setActiveTab('video')}
-                className={`text-sm font-bold relative transition pb-2 -mb-3 ${
+                className={`shrink-0 text-sm font-bold relative transition pb-2 -mb-3 ${
                   activeTab === 'video' 
                     ? 'text-sky-900 border-b-2 border-sky-800' 
                     : 'text-slate-500 hover:text-slate-800'
@@ -244,7 +244,7 @@ export default function ProductDetailView({ product, similarProducts }: ProductD
 
           {/* Tab 2: Technical Specification Table */}
           {activeTab === 'spec' && (
-            <div className="overflow-hidden border border-slate-200 rounded-xl max-w-4xl">
+            <div className="overflow-x-auto border border-slate-200 rounded-xl max-w-4xl">
               <table className="w-full text-left text-xs sm:text-sm">
                 <tbody>
                   {product.attributes && product.attributes.length > 0 ? (

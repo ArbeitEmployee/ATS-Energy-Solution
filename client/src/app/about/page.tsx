@@ -331,15 +331,15 @@ export default function AboutPage() {
                 className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden flex flex-col md:flex-row min-h-[380px] lg:min-h-[420px]"
               >
                 {/* Left Profile Sidebar */}
-                <div className="md:w-72 lg:w-80 shrink-0 bg-slate-50/70 border-b md:border-b-0 md:border-r border-slate-200 p-7 sm:p-9 flex flex-col items-center justify-center text-center">
+                <div className="md:w-72 lg:w-80 shrink-0 bg-slate-50/70 border-b md:border-b-0 md:border-r border-slate-200 p-6 sm:p-9 flex flex-col items-center justify-center text-center">
                   {leader.image ? (
                     <img
                       src={leader.image}
                       alt={leader.name}
-                      className="w-48 h-60 sm:w-52 sm:h-64 rounded-lg object-cover object-top border border-slate-200 bg-white shadow-xs"
+                      className="w-44 h-56 sm:w-52 sm:h-64 rounded-lg object-cover object-top border border-slate-200 bg-white shadow-xs"
                     />
                   ) : (
-                    <div className="w-48 h-60 sm:w-52 sm:h-64 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 font-bold text-3xl">
+                    <div className="w-44 h-56 sm:w-52 sm:h-64 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 font-bold text-3xl">
                       {leader.fallbackInitials}
                     </div>
                   )}
@@ -356,7 +356,7 @@ export default function AboutPage() {
                 </div>
 
                 {/* Right Message Content */}
-                <div className="flex-1 p-7 sm:p-10 lg:p-12 flex flex-col justify-between bg-white">
+                <div className="flex-1 p-6 sm:p-10 lg:p-12 flex flex-col justify-between bg-white">
                   <div>
                     <div className="pb-4 border-b border-slate-200">
                       <h4 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">

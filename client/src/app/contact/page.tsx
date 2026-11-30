@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
+import { MapPin, Phone, Mail, Clock, Send, CheckCircle2 } from 'lucide-react';
 import { submitInquiry, getSetting } from '@/lib/api';
 
 const DEFAULT_CONTACT_INFO = {
@@ -48,7 +48,7 @@ export default function ContactPage() {
         productOfInterest: '',
         message: ''
       });
-    } catch (err) {
+    } catch {
       alert('Failed to submit inquiry. Please try again or call our hotline.');
     } finally {
       setSubmitting(false);
@@ -58,248 +58,244 @@ export default function ContactPage() {
   const encodedMapAddress = encodeURIComponent(contactInfo.address);
 
   return (
-    <div className="bg-[#FAFBFB] min-h-screen font-sans">
-      
-      {/* ========================================================
-          1. SUNCOR EXACT BREADCRUMB SECTION (breadcrumb-wrapper bg-color1)
-         ======================================================== */}
-      <section className="relative bg-[#053F33] overflow-hidden">
-        {/* Soft Decorative Ambient Background */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-
+    <div className="bg-slate-50 min-h-screen text-slate-800">
+      {/* Page Header */}
+      <section className="bg-gradient-to-b from-slate-100/80 to-white border-b border-slate-200 py-12 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
-          <div className="pt-24 pb-20 sm:pt-36 sm:pb-28 flex flex-col md:flex-row items-center justify-between gap-6 relative">
-            
-            {/* Title & Path */}
-            <div className="text-left space-y-2.5 z-10 max-w-xl">
-              <h1 className="text-4xl sm:text-6xl md:text-7xl font-extrabold text-white tracking-tight">
-                Contact
-              </h1>
-              <div className="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-300">
-                <Link href="/" className="hover:text-emerald-400 transition">Home</Link>
-                <span>/</span>
-                <span className="text-[#6F9700] font-semibold">Contact</span>
-              </div>
-              <p className="text-xs sm:text-sm text-slate-300/90 font-normal pt-1 leading-relaxed">
-                Reach out for institutional quotations, dealer partnerships, and certified electrical engineering solutions.
-              </p>
-            </div>
-
-            {/* Suncor Breadcrumb Solar/Wind Turbine Illustrated Thumb */}
-            <div className="shrink-0 z-10 max-w-[280px] sm:max-w-[340px] md:max-w-[380px]">
-              <img
-                src="/assets/images/intro/breadcrumb-thumb.png"
-                alt="Suncor Renewable Energy"
-                className="w-full h-auto drop-shadow-xl"
-              />
-            </div>
-
+          <div className="max-w-2xl mx-auto text-center">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-slate-900 tracking-tight">
+              Contact Us
+            </h1>
+            <div className="w-12 h-1 bg-emerald-700 mx-auto my-4 rounded-full" />
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              Reach out for institutional quotations, dealer partnerships, and certified electrical &amp; solar engineering support.
+            </p>
           </div>
         </div>
       </section>
 
-      {/* ========================================================
-          2. SUNCOR TOP CONTACT INFO CARDS (Email & Mobile Side-by-Side)
-         ======================================================== */}
-      <section className="pt-10 sm:pt-14 pb-0">
+      {/* Main Content: Contact Details + Inquiry Form */}
+      <section className="py-10 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            {/* E-mail Card */}
-            <div className="bg-white rounded-[20px] p-6 sm:p-7 flex items-center gap-5 shadow-[0px_4.4px_20px_-1px_rgba(19,16,34,0.06)] border border-slate-100/80 hover:shadow-lg transition-all duration-300">
-              <div className="w-[55px] h-[55px] rounded-full bg-[#F2F9EB] flex items-center justify-center shrink-0">
-                <img 
-                  src="/assets/images/icon/mail-icon.svg" 
-                  alt="E-mail" 
-                  className="w-6 h-6"
-                />
-              </div>
-              <div className="min-w-0">
-                <p className="text-slate-500 text-sm font-light mb-1">E-mail</p>
-                <a 
-                  href={`mailto:${contactInfo.email}`}
-                  className="text-[#053F33] text-base sm:text-lg font-bold hover:text-[#6F9700] transition block truncate"
-                >
-                  {contactInfo.email}
-                </a>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+            {/* Left Column: Corporate Contact Directory */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-200">
+                <div className="p-5 sm:p-6 flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-slate-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <Phone className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Hotline &amp; Phone
+                    </p>
+                    <a
+                      href={`tel:${contactInfo.hotline.replace(/\s+/g, '')}`}
+                      className="mt-1 block text-base font-bold text-slate-900 hover:text-emerald-700 transition"
+                    >
+                      {contactInfo.hotline}
+                    </a>
+                    {contactInfo.phone && contactInfo.phone !== contactInfo.hotline && (
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        {contactInfo.phone}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="p-5 sm:p-6 flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-slate-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <Mail className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Email
+                    </p>
+                    <a
+                      href={`mailto:${contactInfo.email}`}
+                      className="mt-1 block text-base font-bold text-slate-900 hover:text-emerald-700 transition truncate"
+                    >
+                      {contactInfo.email}
+                    </a>
+                  </div>
+                </div>
+
+                <div className="p-5 sm:p-6 flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-slate-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <MapPin className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Office Address
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-slate-900 leading-relaxed">
+                      {contactInfo.address}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="p-5 sm:p-6 flex items-start gap-4">
+                  <div className="w-10 h-10 rounded-lg bg-slate-100 text-emerald-700 flex items-center justify-center shrink-0">
+                    <Clock className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      Business Hours
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-slate-900">
+                      {contactInfo.hours}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Mobile Card */}
-            <div className="bg-white rounded-[20px] p-6 sm:p-7 flex items-center gap-5 shadow-[0px_4.4px_20px_-1px_rgba(19,16,34,0.06)] border border-slate-100/80 hover:shadow-lg transition-all duration-300">
-              <div className="w-[55px] h-[55px] rounded-full bg-[#F2F9EB] flex items-center justify-center shrink-0">
-                <img 
-                  src="/assets/images/icon/call-icon.svg" 
-                  alt="Call" 
-                  className="w-6 h-6"
-                />
+            {/* Right Column: Corporate Inquiry Form */}
+            <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 lg:p-10">
+              <div className="pb-5 mb-6 border-b border-slate-200">
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                  Send an Inquiry
+                </h2>
+                <p className="mt-1 text-xs sm:text-sm text-slate-500">
+                  Fill out the form below and our team will respond within one business day.
+                </p>
               </div>
-              <div className="min-w-0">
-                <p className="text-slate-500 text-sm font-light mb-1">Mobile</p>
-                <a 
-                  href={`tel:${contactInfo.hotline.replace(/\s+/g, '')}`}
-                  className="text-[#053F33] text-base sm:text-lg font-bold hover:text-[#6F9700] transition block"
-                >
-                  {contactInfo.hotline}
-                </a>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* ========================================================
-          3. ADDRESS CARD & GET IN TOUCH FORM SIDE-BY-SIDE (50% Overlapping Map)
-         ======================================================== */}
-      <section className="relative z-20 pointer-events-none pt-5 pb-0">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-[-180px] sm:mb-[-200px]">
-            
-            {/* Left: Address Card (Directly below Email with tight gap) */}
-            <div className="lg:col-span-6 bg-white rounded-[20px] p-6 sm:p-7 flex items-center gap-5 shadow-[0px_4.4px_20px_-1px_rgba(19,16,34,0.06)] border border-slate-100/80 hover:shadow-lg transition-all duration-300 pointer-events-auto">
-              <div className="w-[55px] h-[55px] rounded-full bg-[#F2F9EB] flex items-center justify-center shrink-0">
-                <img 
-                  src="/assets/images/icon/location-icon.svg" 
-                  alt="Location" 
-                  className="w-6 h-6"
-                />
-              </div>
-              <div className="min-w-0">
-                <p className="text-slate-500 text-sm font-light mb-1">Address</p>
-                <h4 className="text-[#053F33] text-base sm:text-lg font-bold leading-snug">
-                  {contactInfo.address}
-                </h4>
-              </div>
-            </div>
-
-            {/* Right: The Compact White Floating Form (50% Over Map) */}
-            <div className="lg:col-span-6 bg-white rounded-[24px] border border-slate-200/90 shadow-[0px_10px_50px_rgba(0,0,0,0.12)] p-6 sm:p-8 pointer-events-auto relative z-20">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#053F33] mb-6 capitalize tracking-tight">
-                Get In Touch
-              </h2>
 
               {submitted ? (
-                <div className="text-center py-8 space-y-4">
-                  <div className="w-14 h-14 bg-[#F2F9EB] text-[#053F33] rounded-full flex items-center justify-center mx-auto text-xl font-bold">
-                    ✓
-                  </div>
-                  <h3 className="text-xl font-bold text-[#053F33]">Thank You!</h3>
-                  <p className="text-xs text-slate-600 max-w-xs mx-auto leading-relaxed">
-                    Your message has been received. Our team will contact you shortly.
+                <div className="py-10 text-center space-y-4">
+                  <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
+                  <h3 className="text-xl font-bold text-slate-900">Thank You</h3>
+                  <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                    Your inquiry has been received. Our team will get back to you shortly.
                   </p>
                   <button
+                    type="button"
                     onClick={() => setSubmitted(false)}
-                    className="mt-3 px-6 py-2.5 bg-[#053F33] text-white rounded-full font-medium text-xs hover:bg-[#032b23] transition"
+                    className="mt-2 px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-semibold transition cursor-pointer"
                   >
                     Send Another Message
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  
-                  {/* Row 1: Name & Email */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <form onSubmit={handleSubmit} className="space-y-5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Full Name <span className="text-rose-600">*</span>
+                      </label>
                       <input
                         type="text"
                         required
-                        placeholder="Your Name"
+                        placeholder="Enter your name"
                         value={formData.name}
-                        onChange={e => setFormData({ ...formData, name: e.target.value })}
-                        className="w-full px-5 py-2.5 rounded-full border border-slate-200 text-slate-800 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:border-[#6F9700] transition"
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition"
                       />
                     </div>
                     <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Email Address <span className="text-rose-600">*</span>
+                      </label>
                       <input
                         type="email"
                         required
-                        placeholder="Your Email"
+                        placeholder="you@company.com"
                         value={formData.email}
-                        onChange={e => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full px-5 py-2.5 rounded-full border border-slate-200 text-slate-800 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:border-[#6F9700] transition"
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition"
                       />
                     </div>
                   </div>
 
-                  {/* Row 2: Phone & Company */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Phone Number <span className="text-rose-600">*</span>
+                      </label>
                       <input
                         type="tel"
                         required
-                        placeholder="Phone Number"
+                        placeholder="+880 1XXX-XXXXXX"
                         value={formData.phone}
-                        onChange={e => setFormData({ ...formData, phone: e.target.value })}
-                        className="w-full px-5 py-2.5 rounded-full border border-slate-200 text-slate-800 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:border-[#6F9700] transition"
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition"
                       />
                     </div>
                     <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        Company / Organization
+                      </label>
                       <input
                         type="text"
-                        placeholder="Company (Optional)"
+                        placeholder="Optional"
                         value={formData.company}
-                        onChange={e => setFormData({ ...formData, company: e.target.value })}
-                        className="w-full px-5 py-2.5 rounded-full border border-slate-200 text-slate-800 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:border-[#6F9700] transition"
+                        onChange={(e) => setFormData({ ...formData, company: e.target.value })}
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition"
                       />
                     </div>
                   </div>
 
-                  {/* Message textarea */}
                   <div>
-                    <textarea
-                      required
-                      rows={3}
-                      placeholder="Message here.."
-                      value={formData.message}
-                      onChange={e => setFormData({ ...formData, message: e.target.value })}
-                      className="w-full px-5 py-3 rounded-2xl border border-slate-200 text-slate-800 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:border-[#6F9700] transition resize-none"
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Product or Service of Interest
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Solar System, LED Lights, Cables, Dealership"
+                      value={formData.productOfInterest}
+                      onChange={(e) => setFormData({ ...formData, productOfInterest: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition"
                     />
                   </div>
 
-                  {/* Suncor Sent Now Button with white-arrow.svg (#053F33) */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                      Message <span className="text-rose-600">*</span>
+                    </label>
+                    <textarea
+                      required
+                      rows={4}
+                      placeholder="Write your requirements or inquiry details..."
+                      value={formData.message}
+                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 bg-white text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 transition resize-none"
+                    />
+                  </div>
+
                   <div className="pt-1">
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#053F33] hover:bg-[#032b23] text-white text-sm font-semibold transition duration-300 shadow-md cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-sm font-semibold transition cursor-pointer"
                     >
-                      <span>{submitting ? 'Sending...' : 'Sent Now'}</span>
-                      <img
-                        src="/assets/images/icon/white-arrow.svg"
-                        alt="arrow"
-                        className="w-3.5 h-3.5"
-                      />
+                      <Send className="w-4 h-4" />
+                      <span>{submitting ? 'Sending...' : 'Send Message'}</span>
                     </button>
                   </div>
-
                 </form>
               )}
-
             </div>
-
           </div>
         </div>
       </section>
 
-      {/* ========================================================
-          4. INTERACTIVE FULL-WIDTH GOOGLE MAP (Accessible & Accurate)
-         ======================================================== */}
-      <section className="w-full relative z-0">
-        <div className="w-full h-[520px] sm:h-[600px] relative">
-          <iframe
-            title="ATS Energy Official Location Map"
-            width="100%"
-            height="100%"
-            style={{ border: 0 }}
-            loading="lazy"
-            allowFullScreen
-            referrerPolicy="no-referrer-when-downgrade"
-            src="https://maps.google.com/maps?q=Sonali+Neer,+Bosila+Road,+Mohammadpur,+Dhaka-1207,+Bangladesh&t=&z=15&ie=UTF8&iwloc=&output=embed"
-          />
+      {/* Location Map */}
+      <section className="pb-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8">
+          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden h-[300px] sm:h-[400px] lg:h-[440px]">
+            <iframe
+              title="ATS Energy Official Location Map"
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              loading="lazy"
+              allowFullScreen
+              referrerPolicy="no-referrer-when-downgrade"
+              src={`https://maps.google.com/maps?q=${encodedMapAddress}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+            />
+          </div>
         </div>
       </section>
-
     </div>
   );
 }

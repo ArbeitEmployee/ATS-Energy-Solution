@@ -161,16 +161,16 @@ export default function HomeServicesSection({ initialServices }: HomeServicesSec
               </div>
 
               {/* Navigation Arrows for Direct Control */}
-              <div className="flex items-center gap-3 mt-6 sm:mt-8">
+              <div className="flex items-center justify-center gap-2 sm:gap-3 mt-5 sm:mt-8">
                 <button
                   type="button"
                   onClick={handlePrev}
                   aria-label="Previous Service"
-                  className="w-10 h-10 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center transition shadow-sm hover:scale-105 active:scale-95"
+                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center transition shadow-sm hover:scale-105 active:scale-95 shrink-0"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
-                <div className="flex gap-2 px-2">
+                <div className="flex flex-wrap justify-center gap-1.5 sm:gap-2 px-1 sm:px-2">
                   {services.map((_, idx) => (
                     <button
                       key={idx}
