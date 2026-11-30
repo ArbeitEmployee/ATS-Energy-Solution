@@ -5,6 +5,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import SEOMetaInjector from "@/components/seo/SEOMetaInjector";
 import WebsitePopup from "@/components/ui/WebsitePopup";
+import FloatingWhatsApp from "@/components/ui/FloatingWhatsApp";
 
 export default function ClientShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -22,6 +23,7 @@ export default function ClientShell({ children }: { children: React.ReactNode })
       <Navbar />
       <main className="flex-1 w-full min-w-0">{children}</main>
       <Footer />
+      <FloatingWhatsApp />
     </div>
   );
 }
