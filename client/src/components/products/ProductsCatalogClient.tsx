@@ -152,25 +152,8 @@ export default function ProductsCatalogClient({
     <div className="bg-slate-50 min-h-screen py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
         
-        {/* Breadcrumb & Title */}
+        {/* Page Title */}
         <div className="mb-6">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
-            <Link href="/" className="hover:text-emerald-600 transition">Home</Link>
-            <span>/</span>
-            <span className="text-slate-900 font-bold">Products Catalog</span>
-            {activeCategoryObj && (
-              <>
-                <span>/</span>
-                <span className="text-emerald-600 font-bold">{activeCategoryObj.name}</span>
-              </>
-            )}
-            {selectedSubCategory && (
-              <>
-                <span>/</span>
-                <span className="text-slate-700">{selectedSubCategory}</span>
-              </>
-            )}
-          </div>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
               {activeCategoryObj ? activeCategoryObj.name : 'ATS Electrical & Solar Catalog'}

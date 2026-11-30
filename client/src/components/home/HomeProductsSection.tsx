@@ -84,14 +84,14 @@ export default function HomeProductsSection({
                 <img
                   src={productSectionBanner}
                   alt="ATS Product Showcase Banner"
-                  className="w-full h-auto max-h-56 sm:max-h-72 object-cover transition-transform duration-500 group-hover:scale-[1.01]"
+                  className="w-full h-auto block transition-transform duration-500 group-hover:scale-[1.01]"
                 />
               </Link>
             ) : (
               <img
                 src={productSectionBanner}
                 alt="ATS Product Showcase Banner"
-                className="w-full h-auto max-h-56 sm:max-h-72 object-cover"
+                className="w-full h-auto block"
               />
             )}
           </div>
