@@ -97,9 +97,16 @@ export default function ProductDetailView({ product, similarProducts }: ProductD
             </div>
 
             {/* Product Title */}
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-normal text-slate-800 tracking-tight mb-8">
+            <h1 className={`text-2xl sm:text-3xl lg:text-4xl font-normal text-slate-800 tracking-tight ${product.shortDescription ? 'mb-3' : 'mb-8'}`}>
               {product.name}
             </h1>
+
+            {/* Full Short Description */}
+            {product.shortDescription && (
+              <p className="text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line mb-7">
+                {product.shortDescription}
+              </p>
+            )}
 
             {/* Size Options Pill Row */}
             <div className="flex items-center gap-4 mb-5 flex-wrap">
@@ -150,23 +157,11 @@ export default function ProductDetailView({ product, similarProducts }: ProductD
             </div>
 
             {/* Warranty Pill Row */}
-            <div className="flex items-center gap-4 mb-8 flex-wrap">
+            <div className="flex items-center gap-4 mb-4 flex-wrap">
               <span className="text-sm font-bold text-slate-800 min-w-16">Warranty:</span>
               <span className="text-xs px-3.5 py-1.5 rounded-full border border-slate-300 text-slate-700 font-medium">
                 {warranty}
               </span>
-            </div>
-
-            {/* Quick Trust Badges */}
-            <div className="mt-4 pt-6 border-t border-slate-100 flex items-center gap-6 text-xs text-slate-500">
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                <span>BSTI & Lab Tested</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>100% Genuine Guaranteed</span>
-              </div>
             </div>
 
           </div>
@@ -175,7 +170,7 @@ export default function ProductDetailView({ product, similarProducts }: ProductD
         {/* =========================================================
             3. MIDDLE SECTION: TABS (FULL WIDTH - Description, Technical Specs, Features)
            ========================================================= */}
-        <div className="border-t border-slate-200 pt-8 mb-16">
+        <div className="pt-2 mb-16">
           {/* Tab Headers */}
           <div className="flex items-center gap-8 border-b border-slate-200 pb-3 mb-6">
             <button

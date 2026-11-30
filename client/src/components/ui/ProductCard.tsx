@@ -28,11 +28,11 @@ export default function ProductCard({ product }: { product: Product }) {
             </span>
           )}
 
-          <h3 className="font-bold text-slate-900 text-xs sm:text-base group-hover:text-emerald-600 transition line-clamp-2 sm:line-clamp-1 mb-1 sm:mb-2 leading-snug">
+          <h3 className="font-bold text-slate-900 text-xs sm:text-base group-hover:text-emerald-600 transition mb-1.5 sm:mb-2 leading-snug">
             {product.name}
           </h3>
 
-          <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-2 leading-relaxed hidden sm:block">
+          <p className="text-[11px] sm:text-xs text-slate-500 line-clamp-2 leading-relaxed">
             {product.shortDescription}
           </p>
         </div>
