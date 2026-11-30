@@ -71,7 +71,7 @@ export default function ProductDetailView({ product, similarProducts }: ProductD
                     <img 
                       src={img} 
                       alt="" 
-                      className="w-full h-full object-cover"
+                      className={`w-full h-full ${product.slug === 'ats-lithium-batteries-5491' ? 'object-contain' : 'object-cover'}`}
                     />
                   </button>
                 );
@@ -83,7 +83,7 @@ export default function ProductDetailView({ product, similarProducts }: ProductD
               <img
                 src={selectedImage}
                 alt={product.name}
-                className="w-full h-full object-cover transition duration-300"
+                className={`w-full h-full ${product.slug === 'ats-lithium-batteries-5491' ? 'object-contain' : 'object-cover'} transition duration-300`}
               />
             </div>
           </div>

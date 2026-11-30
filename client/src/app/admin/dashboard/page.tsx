@@ -33,9 +33,10 @@ import {
   HelpCircle,
   BarChart3,
   Clock,
-  CheckCircle2
+  CheckCircle2,
+  Sun
 } from 'lucide-react';
-import { Product, Attribute, Banner, Category, SubCategory, ServiceItem, PartnerReview, KeyClient, AboutContent, LeadershipMember, SocialMediaLinks, SEOMetadata, LegalContent, PopupSettings, Inquiry, FAQItem } from '@/types';
+import { Product, Attribute, Banner, Category, SubCategory, ServiceItem, PartnerReview, KeyClient, AboutContent, LeadershipMember, SocialMediaLinks, SEOMetadata, LegalContent, PopupSettings, Inquiry, FAQItem, SolarProject } from '@/types';
 import { fallbackProducts, initialBanners, fallbackCategories, fallbackServices, fallbackPartnerReviews, fallbackKeyClients, fallbackAboutContent, fallbackSocialMedia, fallbackSEO, fallbackLegalContent, fallbackPopupSettings, fallbackFAQs, atsOfficialLogo } from '@/lib/data';
 import { normalizeLeadershipMembers } from '@/lib/leadership';
 import {
@@ -92,10 +93,17 @@ export default function AdminDashboardPage() {
   const [editingFaqId, setEditingFaqId] = useState<string | null>(null);
   const [faqQuestion, setFaqQuestion] = useState('');
   const [faqAnswer, setFaqAnswer] = useState('');
+  const [solarProjects, setSolarProjects] = useState<SolarProject[]>([]);
+  const [showSolarProjectModal, setShowSolarProjectModal] = useState(false);
+  const [editingSolarProjectId, setEditingSolarProjectId] = useState<string | null>(null);
+  const [solarProjectTitle, setSolarProjectTitle] = useState('');
+  const [solarProjectDesc, setSolarProjectDesc] = useState('');
+  const [solarProjectImages, setSolarProjectImages] = useState<string[]>([]);
+  const [solarProjectUrlInput, setSolarProjectUrlInput] = useState('');
 
   // Active Navigation Tab (Default: Analytics Overview on login)
   const [activeTab, setActiveTab] = useState<
-    'analytics' | 'categories' | 'sub-categories' | 'about-page' | 'services' | 'partner-reviews' | 'key-clients' | 'socials' | 'seo' | 'legal-pages' | 'popup-settings' | 'banners' | 'products' | 'new-product' | 'inquiries' | 'faqs'
+    'analytics' | 'categories' | 'sub-categories' | 'about-page' | 'services' | 'solar-projects' | 'partner-reviews' | 'key-clients' | 'socials' | 'seo' | 'legal-pages' | 'popup-settings' | 'banners' | 'products' | 'new-product' | 'inquiries' | 'faqs'
   >('analytics');
 
   // Mobile drawer state
@@ -163,19 +171,11 @@ export default function AdminDashboardPage() {
   const [videoUrl, setVideoUrl] = useState('');
   const [productSizes, setProductSizes] = useState('');
   const [productColors, setProductColors] = useState('');
-  const [productWarranty, setProductWarranty] = useState('18 Months Replacement');
-  const [productBrand, setProductBrand] = useState('ATS Energy');
+  const [productWarranty, setProductWarranty] = useState('');
+  const [productBrand, setProductBrand] = useState('');
   const [featured, setFeatured] = useState(false);
-  const [featuresList, setFeaturesList] = useState<string[]>([
-    'Heavy Duty ATS Industrial Grade',
-    'Certified BSTI & BCSIR Standard',
-    'Long-life Energy Saving Guarantee'
-  ]);
-  const [attributes, setAttributes] = useState<Attribute[]>([
-    { key: 'Wattage', value: '18 Watt' },
-    { key: 'Voltage', value: 'AC 160V-260V' },
-    { key: 'Body Material', value: 'Polycarbonate / Aluminum' }
-  ]);
+  const [featuresList, setFeaturesList] = useState<string[]>([]);
+  const [attributes, setAttributes] = useState<Attribute[]>([]);
 
   // Inquiries State
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
@@ -318,6 +318,7 @@ export default function AdminDashboardPage() {
       setLegalData(settings.legal && settings.legal.termsTitle ? settings.legal : fallbackLegalContent);
       setPopupData(settings.popup || fallbackPopupSettings);
       setFaqs(Array.isArray(settings.faqs) && settings.faqs.length > 0 ? settings.faqs : fallbackFAQs);
+      setSolarProjects(Array.isArray(settings.solar_projects) ? settings.solar_projects : []);
       setProductSectionBanner(
         settings.product_section_banner ||
           'https://atsenergybd.com/wp-content/uploads/2025/09/WhatsApp-Image-2025-09-07-at-17.26.37-1-768x305.jpeg'
@@ -1339,27 +1340,28 @@ export default function AdminDashboardPage() {
       }
 
       setActiveTab('products');
-      setEditingProductSlug(null);
-      
-      setName('');
-      setShortDesc('');
-      setDesc('');
-      setMainImage('');
-      setGalleryImages([]);
-      setCurrentExtraInput('');
-      setVideoUrl('');
-      setProductSizes('');
-      setProductColors('');
-      setProductWarranty('18 Months Replacement');
-      setProductBrand('ATS Energy');
-      setFeaturesList([
-        'Heavy Duty ATS Industrial Grade',
-        'Certified BSTI & BCSIR Standard',
-        'Long-life Energy Saving Guarantee'
-      ]);
+      resetProductFormFields();
     } catch (err: any) {
       alert('Failed to save product to database: ' + (err.response?.data?.message || err.message));
     }
+  };
+
+  const resetProductFormFields = () => {
+    setEditingProductSlug(null);
+    setName('');
+    setShortDesc('');
+    setDesc('');
+    setMainImage('');
+    setGalleryImages([]);
+    setCurrentExtraInput('');
+    setVideoUrl('');
+    setProductSizes('');
+    setProductColors('');
+    setProductWarranty('');
+    setProductBrand('');
+    setFeatured(false);
+    setFeaturesList([]);
+    setAttributes([]);
   };
 
   const handleOpenEditProduct = (prod: Product) => {
@@ -1374,39 +1376,16 @@ export default function AdminDashboardPage() {
     setVideoUrl(prod.videoUrl || '');
     setProductSizes((prod.sizes || []).join(', '));
     setProductColors((prod.colors || []).join(', '));
-    setProductWarranty(prod.warranty || '18 Months Replacement');
-    setProductBrand(prod.brand || 'ATS Energy');
+    setProductWarranty(prod.warranty || '');
+    setProductBrand(prod.brand || '');
     setFeatured(Boolean(prod.featured));
-    if (prod.features && prod.features.length > 0) {
-      setFeaturesList(prod.features);
-    } else {
-      setFeaturesList(['Heavy Duty ATS Industrial Grade', 'Certified BSTI & BCSIR Standard']);
-    }
-    if (prod.attributes && prod.attributes.length > 0) {
-      setAttributes(prod.attributes);
-    }
+    setFeaturesList(Array.isArray(prod.features) ? prod.features : []);
+    setAttributes(Array.isArray(prod.attributes) ? prod.attributes : []);
     setActiveTab('new-product');
   };
 
   const handleStartNewProduct = () => {
-    setEditingProductSlug(null);
-    setName('');
-    setShortDesc('');
-    setDesc('');
-    setMainImage('');
-    setGalleryImages([]);
-    setCurrentExtraInput('');
-    setVideoUrl('');
-    setProductSizes('');
-    setProductColors('');
-    setProductWarranty('18 Months Replacement');
-    setProductBrand('ATS Energy');
-    setFeatured(false);
-    setFeaturesList([
-      'Heavy Duty ATS Industrial Grade',
-      'Certified BSTI & BCSIR Standard',
-      'Long-life Energy Saving Guarantee'
-    ]);
+    resetProductFormFields();
     setActiveTab('new-product');
   };
 
@@ -1517,7 +1496,7 @@ export default function AdminDashboardPage() {
 
               {/* 2. Add New Product */}
               <button
-                onClick={() => setActiveTab('new-product')}
+                onClick={handleStartNewProduct}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition text-left ${
                   activeTab === 'new-product'
                     ? 'bg-emerald-600 text-white shadow-sm'
@@ -1670,6 +1649,19 @@ export default function AdminDashboardPage() {
               >
                 <HelpCircle className={`w-4 h-4 shrink-0 transition ${activeTab === 'faqs' ? 'text-white' : 'text-slate-500'}`} />
                 <span>13. FAQs Management</span>
+              </button>
+
+              {/* Solar Projects Management */}
+              <button
+                onClick={() => setActiveTab('solar-projects')}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition text-left ${
+                  activeTab === 'solar-projects'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <Sun className={`w-4 h-4 shrink-0 transition ${activeTab === 'solar-projects' ? 'text-white' : 'text-slate-500'}`} />
+                <span>Solar Projects</span>
               </button>
             </div>
 
@@ -3252,6 +3244,277 @@ export default function AdminDashboardPage() {
                 </tbody>
               </table>
             </div>
+          </div>
+        )}
+
+        {/* ========================================================
+            PAGE: SOLAR PROJECTS MANAGEMENT (Image, Title, Description)
+           ======================================================== */}
+        {activeTab === 'solar-projects' && (
+          <div className="space-y-6 max-w-6xl">
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">Solar Projects</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Manage solar projects displayed on the Solar Projects page (Image, Title, Description)
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingSolarProjectId(null);
+                  setSolarProjectTitle('');
+                  setSolarProjectDesc('');
+                  setSolarProjectImages([]);
+                  setSolarProjectUrlInput('');
+                  setShowSolarProjectModal(true);
+                }}
+                className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 shadow-sm transition cursor-pointer"
+              >
+                <PlusCircle className="w-4 h-4" />
+                <span>+ Add Solar Project</span>
+              </button>
+            </div>
+
+            {solarProjects.length === 0 ? (
+              <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center">
+                <Sun className="w-10 h-10 text-emerald-600 mx-auto mb-3" />
+                <p className="text-sm font-bold text-slate-900">No solar projects added yet</p>
+                <p className="text-xs text-slate-500 mt-1">Click &ldquo;+ Add Solar Project&rdquo; to publish your first project.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {solarProjects.map((proj, idx) => {
+                  const thumb = (Array.isArray(proj.images) && proj.images[0]) || proj.image || '';
+                  const imgCount = Array.isArray(proj.images) && proj.images.length > 0 ? proj.images.length : proj.image ? 1 : 0;
+
+                  return (
+                  <div
+                    key={proj.id || idx}
+                    className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="aspect-[4/3] w-full bg-slate-100 overflow-hidden relative">
+                        {thumb ? (
+                          <img src={thumb} alt={proj.title} className="w-full h-full object-cover" />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-slate-400">
+                            <Sun className="w-8 h-8" />
+                          </div>
+                        )}
+                        <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-900/75 text-white text-[10px] font-bold">
+                          {imgCount} / 3 images
+                        </span>
+                      </div>
+                      <div className="p-5 space-y-2">
+                        <h3 className="text-sm font-bold text-slate-900 line-clamp-2">{proj.title}</h3>
+                        <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed">{proj.description}</p>
+                      </div>
+                    </div>
+
+                    <div className="px-5 py-3 border-t border-slate-100 flex items-center justify-end gap-2 bg-slate-50/50">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const existingImgs =
+                            Array.isArray(proj.images) && proj.images.length > 0
+                              ? proj.images.slice(0, 3)
+                              : proj.image
+                              ? [proj.image]
+                              : [];
+                          setEditingSolarProjectId(proj.id);
+                          setSolarProjectTitle(proj.title);
+                          setSolarProjectDesc(proj.description);
+                          setSolarProjectImages(existingImgs);
+                          setSolarProjectUrlInput('');
+                          setShowSolarProjectModal(true);
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          if (!confirm(`Delete "${proj.title}"?`)) return;
+                          const updated = solarProjects.filter((p) => p.id !== proj.id);
+                          try {
+                            await updateSetting('solar_projects', updated);
+                            setSolarProjects(updated);
+                          } catch (err: any) {
+                            alert('Failed to delete project: ' + (err.response?.data?.message || err.message));
+                          }
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    </div>
+                  </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Add / Edit Solar Project Modal (Max 3 Images, Title, Description) */}
+            {showSolarProjectModal && (
+              <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+                  <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                      <Sun className="w-5 h-5 text-emerald-600" />
+                      <span>{editingSolarProjectId ? 'Edit Solar Project' : 'Add Solar Project'}</span>
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setShowSolarProjectModal(false)}
+                      className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+                    >
+                      <X className="w-5 h-5" />
+                    </button>
+                  </div>
+
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const cleanImgs = solarProjectImages.filter(Boolean).slice(0, 3);
+                      const item: SolarProject = {
+                        id: editingSolarProjectId || `solar_proj_${Date.now()}`,
+                        title: solarProjectTitle.trim(),
+                        description: solarProjectDesc.trim(),
+                        image: cleanImgs[0] || '',
+                        images: cleanImgs,
+                      };
+                      const updated = editingSolarProjectId
+                        ? solarProjects.map((p) => (p.id === editingSolarProjectId ? item : p))
+                        : [item, ...solarProjects];
+                      try {
+                        await updateSetting('solar_projects', updated);
+                        setSolarProjects(updated);
+                        setShowSolarProjectModal(false);
+                      } catch (err: any) {
+                        alert('Failed to save solar project: ' + (err.response?.data?.message || err.message));
+                      }
+                    }}
+                    className="space-y-4"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="block text-xs font-bold uppercase text-slate-700">
+                          Project Images (Max 3)
+                        </label>
+                        <span className="text-[11px] font-semibold text-slate-500">
+                          {solarProjectImages.length} / 3 added
+                        </span>
+                      </div>
+
+                      {solarProjectImages.length < 3 && (
+                        <div className="space-y-2.5">
+                          <label className="flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-50 border border-slate-200 border-dashed rounded-xl cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-600 transition">
+                            <Upload className="w-4 h-4 text-emerald-600" />
+                            <span>Upload Image ({3 - solarProjectImages.length} remaining)</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              className="hidden"
+                              onChange={(e) =>
+                                handleImageFile(e, (val) =>
+                                  setSolarProjectImages((prev) => [...prev, val].slice(0, 3))
+                                )
+                              }
+                            />
+                          </label>
+
+                          <div className="flex gap-2">
+                            <input
+                              type="text"
+                              placeholder="Or paste image URL and click Add"
+                              value={solarProjectUrlInput}
+                              onChange={(e) => setSolarProjectUrlInput(e.target.value)}
+                              className="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const trimmed = solarProjectUrlInput.trim();
+                                if (!trimmed) return;
+                                setSolarProjectImages((prev) => [...prev, trimmed].slice(0, 3));
+                                setSolarProjectUrlInput('');
+                              }}
+                              className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+                            >
+                              Add
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {solarProjectImages.length > 0 && (
+                        <div className="mt-3 grid grid-cols-3 gap-2.5">
+                          {solarProjectImages.map((imgUrl, imgIdx) => (
+                            <div key={imgIdx} className="relative rounded-xl overflow-hidden border border-slate-200 aspect-square bg-slate-50">
+                              <img src={imgUrl} alt={`Project ${imgIdx + 1}`} className="w-full h-full object-cover" />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSolarProjectImages((prev) => prev.filter((_, i) => i !== imgIdx))
+                                }
+                                className="absolute top-1 right-1 p-1 rounded-full bg-rose-600 text-white hover:bg-rose-700 cursor-pointer"
+                                title="Remove image"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Project Title *</label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="e.g. 50kW Rooftop Solar Plant — Gazipur"
+                        value={solarProjectTitle}
+                        onChange={(e) => setSolarProjectTitle(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Description *</label>
+                      <textarea
+                        rows={4}
+                        required
+                        placeholder="Write project details..."
+                        value={solarProjectDesc}
+                        onChange={(e) => setSolarProjectDesc(e.target.value)}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      />
+                    </div>
+
+                    <div className="flex justify-end gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowSolarProjectModal(false)}
+                        className="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        className="px-6 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer"
+                      >
+                        {editingSolarProjectId ? 'Update Project' : 'Save Project'}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
           </div>
         )}
 

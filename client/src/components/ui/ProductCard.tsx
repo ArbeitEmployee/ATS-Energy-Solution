@@ -4,17 +4,19 @@ import Link from 'next/link';
 import { Product } from '@/types';
 
 export default function ProductCard({ product }: { product: Product }) {
+  const showFullImage = product.slug === 'ats-lithium-batteries-5491';
+
   return (
     <Link
       href={`/products/${product.slug}`}
       className="group bg-white rounded-xl sm:rounded-2xl border border-slate-200/80 shadow-xs hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden hover:-translate-y-1 block cursor-pointer"
     >
       {/* Product Image Box (Zero extra gap, object-cover full bleed, badges removed) */}
-      <div className="relative aspect-square w-full bg-slate-100 overflow-hidden">
+      <div className={`relative aspect-square w-full overflow-hidden ${showFullImage ? 'bg-white' : 'bg-slate-100'}`}>
         <img
           src={product.mainImage}
           alt={product.name}
-          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+          className={`w-full h-full ${showFullImage ? 'object-contain' : 'object-cover'} group-hover:scale-105 transition duration-500`}
           loading="lazy"
         />
       </div>

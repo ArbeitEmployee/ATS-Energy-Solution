@@ -64,6 +64,14 @@ export interface ServiceItem {
   link?: string;
 }
 
+export interface SolarProject {
+  id: string;
+  title: string;
+  description: string;
+  image?: string;
+  images?: string[];
+}
+
 export interface FAQItem {
   id?: string;
   _id?: string;

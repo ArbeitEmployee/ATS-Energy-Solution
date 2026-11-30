@@ -92,6 +92,9 @@ export default function Navbar() {
           <Link href="/products" className="hover:text-emerald-600 transition">
             Products
           </Link>
+          <Link href="/solar-projects" className="hover:text-emerald-600 transition whitespace-nowrap">
+            Solar Projects
+          </Link>
           <Link href="/contact" className="hover:text-emerald-600 transition">
             Contact
           </Link>
@@ -183,6 +186,13 @@ export default function Navbar() {
               className="flex items-center px-4 py-3 rounded-xl text-sm font-bold text-slate-800 hover:bg-emerald-50 hover:text-emerald-700 transition"
             >
               Products
+            </Link>
+            <Link 
+              href="/solar-projects" 
+              onClick={() => setMobileMenuOpen(false)} 
+              className="flex items-center px-4 py-3 rounded-xl text-sm font-bold text-slate-800 hover:bg-emerald-50 hover:text-emerald-700 transition"
+            >
+              Solar Projects
             </Link>
             <Link 
               href="/contact" 
