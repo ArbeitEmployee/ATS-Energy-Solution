@@ -361,13 +361,13 @@ export default function ProductsCatalogClient({
              ======================================================== */}
           <main className="lg:col-span-9 space-y-6">
             
-            {/* Category Banner (Clean image only, no text overlay) */}
+            {/* Category Banner (Clean full image, natural aspect ratio without cropping) */}
             {activeCategoryObj && (
-              <div className="relative w-full aspect-[21/7] max-h-56 rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs bg-white">
+              <div className="w-full rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs bg-white">
                 <img
                   src={activeCategoryObj.banner || DEFAULT_CATEGORY_BANNER}
                   alt={activeCategoryObj.name}
-                  className="w-full h-full object-cover"
+                  className="w-full h-auto block"
                 />
               </div>
             )}
