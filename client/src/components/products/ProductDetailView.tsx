@@ -47,30 +47,9 @@ export default function ProductDetailView({ product, similarProducts }: ProductD
   return (
     <div className="bg-white min-h-screen py-8 text-slate-800">
       <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        
-        {/* =========================================================
-            1. BREADCRUMB (Home » ATS Energy » Category » Sub » Name)
-           ========================================================= */}
-        <nav className="flex flex-wrap items-center gap-1.5 text-xs text-amber-600 font-medium mb-8">
-          <Link href="/" className="hover:underline text-amber-700">Home</Link>
-          <span className="text-amber-500 font-bold">&raquo;</span>
-          <span className="hover:underline cursor-pointer text-amber-700">ATS Energy</span>
-          <span className="text-amber-500 font-bold">&raquo;</span>
-          <Link href={`/products?category=${encodeURIComponent(product.category)}`} className="hover:underline text-amber-700">
-            {product.category}
-          </Link>
-          {product.subcategory && (
-            <>
-              <span className="text-amber-500 font-bold">&raquo;</span>
-              <span className="text-amber-700">{product.subcategory}</span>
-            </>
-          )}
-          <span className="text-amber-500 font-bold">&raquo;</span>
-          <span className="text-slate-600 truncate max-w-xs">{product.name}</span>
-        </nav>
 
         {/* =========================================================
-            2. PRODUCT TOP SHOWCASE (Left Thumbnails + Main Image, Right Specs)
+            PRODUCT TOP SHOWCASE (Left Thumbnails + Main Image, Right Specs)
            ========================================================= */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start mb-16">
           
