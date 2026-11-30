@@ -361,27 +361,14 @@ export default function ProductsCatalogClient({
              ======================================================== */}
           <main className="lg:col-span-9 space-y-6">
             
-            {/* Category Banner (If category selected; uses custom banner or default energy banner) */}
+            {/* Category Banner (Clean image only, no text overlay) */}
             {activeCategoryObj && (
-              <div className="relative w-full aspect-[21/7] max-h-56 rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs bg-slate-900">
+              <div className="relative w-full aspect-[21/7] max-h-56 rounded-2xl overflow-hidden border border-slate-200/80 shadow-xs bg-white">
                 <img
                   src={activeCategoryObj.banner || DEFAULT_CATEGORY_BANNER}
                   alt={activeCategoryObj.name}
                   className="w-full h-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent flex flex-col justify-end p-6 text-white">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-emerald-400">
-                    Category Division
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-                    {activeCategoryObj.name}
-                  </h2>
-                  {activeCategoryObj.description && (
-                    <p className="text-xs text-slate-200 line-clamp-1 mt-1 max-w-xl">
-                      {activeCategoryObj.description}
-                    </p>
-                  )}
-                </div>
               </div>
             )}
 

@@ -480,8 +480,23 @@ export default function AdminDashboardPage() {
         canvas.height = height;
         const ctx = canvas.getContext('2d');
         if (ctx) {
+          ctx.clearRect(0, 0, width, height);
           ctx.drawImage(img, 0, 0, width, height);
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          const hasAlphaFormat =
+            file.type === 'image/png' ||
+            file.type === 'image/webp' ||
+            file.type === 'image/gif' ||
+            file.name.toLowerCase().endsWith('.png') ||
+            file.name.toLowerCase().endsWith('.webp');
+          const outputMime = hasAlphaFormat
+            ? file.type === 'image/webp'
+              ? 'image/webp'
+              : 'image/png'
+            : 'image/jpeg';
+          const compressedDataUrl =
+            outputMime === 'image/png'
+              ? canvas.toDataURL('image/png')
+              : canvas.toDataURL(outputMime, 0.86);
           setter(compressedDataUrl);
         } else {
           setter(event.target?.result as string);
