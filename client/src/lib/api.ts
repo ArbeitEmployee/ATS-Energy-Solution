@@ -267,6 +267,21 @@ export const updateSetting = async (key: string, value: any) => {
   return res.data;
 };
 
+export const resolveGoogleMapUrl = async (url: string): Promise<{ mapUrl: string; embedUrl: string }> => {
+  try {
+    const res = await api.post('/settings/resolve-map', { url });
+    if (res.data?.success) {
+      return {
+        mapUrl: res.data.mapUrl || url,
+        embedUrl: res.data.embedUrl || ''
+      };
+    }
+  } catch {
+    // Fallback to raw URL
+  }
+  return { mapUrl: url, embedUrl: '' };
+};
+
 export const getBanners = async (): Promise<Banner[]> => {
   try {
     if (typeof window === 'undefined') {

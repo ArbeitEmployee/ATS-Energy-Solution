@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Phone, Menu, X } from 'lucide-react';
 import { atsOfficialLogo, fallbackSocialMedia } from '@/lib/data';
 import { getSetting } from '@/lib/api';
+import { normalizeWhatsAppUrl, normalizeSocialUrl } from '@/lib/socialLinks';
 import { SocialMediaLinks } from '@/types';
 import { FacebookIcon, WhatsAppIcon, InstagramIcon, YoutubeIcon, LinkedinIcon, TwitterXIcon } from '@/components/ui/SocialIcons';
 
@@ -33,33 +34,33 @@ export default function Navbar() {
 
           {/* Social Media Icons with Authentic Brand Colors */}
           <div className="flex items-center gap-2.5 sm:gap-3">
-            {socials.facebook && (
-              <a href={socials.facebook} target="_blank" rel="noopener noreferrer" className="hover:text-[#1877F2] transition" title="Facebook">
+            {normalizeSocialUrl(socials.facebook) && (
+              <a href={normalizeSocialUrl(socials.facebook)} target="_blank" rel="noopener noreferrer" className="hover:text-[#1877F2] transition" title="Facebook">
                 <FacebookIcon className="w-3.5 h-3.5" />
               </a>
             )}
-            {socials.whatsapp && (
-              <a href={socials.whatsapp} target="_blank" rel="noopener noreferrer" className="hover:text-[#25D366] transition" title="WhatsApp">
+            {normalizeWhatsAppUrl(socials.whatsapp) && (
+              <a href={normalizeWhatsAppUrl(socials.whatsapp)} target="_blank" rel="noopener noreferrer" className="hover:text-[#25D366] transition" title="WhatsApp">
                 <WhatsAppIcon className="w-3.5 h-3.5" />
               </a>
             )}
-            {socials.instagram && (
-              <a href={socials.instagram} target="_blank" rel="noopener noreferrer" className="hover:text-[#E4405F] transition" title="Instagram">
+            {normalizeSocialUrl(socials.instagram) && (
+              <a href={normalizeSocialUrl(socials.instagram)} target="_blank" rel="noopener noreferrer" className="hover:text-[#E4405F] transition" title="Instagram">
                 <InstagramIcon className="w-3.5 h-3.5" />
               </a>
             )}
-            {socials.youtube && (
-              <a href={socials.youtube} target="_blank" rel="noopener noreferrer" className="hover:text-[#FF0000] transition" title="YouTube">
+            {normalizeSocialUrl(socials.youtube) && (
+              <a href={normalizeSocialUrl(socials.youtube)} target="_blank" rel="noopener noreferrer" className="hover:text-[#FF0000] transition" title="YouTube">
                 <YoutubeIcon className="w-3.5 h-3.5" />
               </a>
             )}
-            {socials.linkedin && (
-              <a href={socials.linkedin} target="_blank" rel="noopener noreferrer" className="hover:text-[#0A66C2] transition" title="LinkedIn">
+            {normalizeSocialUrl(socials.linkedin) && (
+              <a href={normalizeSocialUrl(socials.linkedin)} target="_blank" rel="noopener noreferrer" className="hover:text-[#0A66C2] transition" title="LinkedIn">
                 <LinkedinIcon className="w-3.5 h-3.5" />
               </a>
             )}
-            {socials.twitter && (
-              <a href={socials.twitter} target="_blank" rel="noopener noreferrer" className="hover:text-white transition" title="Twitter / X">
+            {normalizeSocialUrl(socials.twitter) && (
+              <a href={normalizeSocialUrl(socials.twitter)} target="_blank" rel="noopener noreferrer" className="hover:text-white transition" title="Twitter / X">
                 <TwitterXIcon className="w-3.5 h-3.5" />
               </a>
             )}

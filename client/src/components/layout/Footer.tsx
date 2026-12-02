@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Phone, Mail, MapPin, ArrowRight, ShieldCheck } from 'lucide-react';
 import { atsOfficialLogo, fallbackSocialMedia } from '@/lib/data';
 import { getSetting } from '@/lib/api';
+import { normalizeWhatsAppUrl, normalizeSocialUrl } from '@/lib/socialLinks';
 import { SocialMediaLinks } from '@/types';
 import { FacebookIcon, WhatsAppIcon, InstagramIcon, YoutubeIcon, LinkedinIcon, TwitterXIcon } from '@/components/ui/SocialIcons';
 
@@ -36,9 +37,9 @@ export default function Footer() {
               Connect With Us
             </span>
             <div className="flex items-center gap-2.5 flex-wrap">
-              {socials.facebook && (
+              {normalizeSocialUrl(socials.facebook) && (
                 <a
-                  href={socials.facebook}
+                  href={normalizeSocialUrl(socials.facebook)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-9 h-9 rounded-xl bg-slate-900 hover:bg-[#1877F2] text-slate-300 hover:text-white flex items-center justify-center transition border border-slate-800 shadow-sm"
@@ -47,9 +48,9 @@ export default function Footer() {
                   <FacebookIcon className="w-4 h-4" />
                 </a>
               )}
-              {socials.whatsapp && (
+              {normalizeWhatsAppUrl(socials.whatsapp) && (
                 <a
-                  href={socials.whatsapp}
+                  href={normalizeWhatsAppUrl(socials.whatsapp)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-9 h-9 rounded-xl bg-slate-900 hover:bg-[#25D366] text-slate-300 hover:text-white flex items-center justify-center transition border border-slate-800 shadow-sm"
@@ -58,9 +59,9 @@ export default function Footer() {
                   <WhatsAppIcon className="w-4 h-4" />
                 </a>
               )}
-              {socials.instagram && (
+              {normalizeSocialUrl(socials.instagram) && (
                 <a
-                  href={socials.instagram}
+                  href={normalizeSocialUrl(socials.instagram)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-9 h-9 rounded-xl bg-slate-900 hover:bg-[#E4405F] text-slate-300 hover:text-white flex items-center justify-center transition border border-slate-800 shadow-sm"
@@ -69,9 +70,9 @@ export default function Footer() {
                   <InstagramIcon className="w-4 h-4" />
                 </a>
               )}
-              {socials.youtube && (
+              {normalizeSocialUrl(socials.youtube) && (
                 <a
-                  href={socials.youtube}
+                  href={normalizeSocialUrl(socials.youtube)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-9 h-9 rounded-xl bg-slate-900 hover:bg-[#FF0000] text-slate-300 hover:text-white flex items-center justify-center transition border border-slate-800 shadow-sm"
@@ -80,9 +81,9 @@ export default function Footer() {
                   <YoutubeIcon className="w-4 h-4" />
                 </a>
               )}
-              {socials.linkedin && (
+              {normalizeSocialUrl(socials.linkedin) && (
                 <a
-                  href={socials.linkedin}
+                  href={normalizeSocialUrl(socials.linkedin)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-9 h-9 rounded-xl bg-slate-900 hover:bg-[#0A66C2] text-slate-300 hover:text-white flex items-center justify-center transition border border-slate-800 shadow-sm"
@@ -91,9 +92,9 @@ export default function Footer() {
                   <LinkedinIcon className="w-4 h-4" />
                 </a>
               )}
-              {socials.twitter && (
+              {normalizeSocialUrl(socials.twitter) && (
                 <a
-                  href={socials.twitter}
+                  href={normalizeSocialUrl(socials.twitter)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-9 h-9 rounded-xl bg-slate-900 hover:bg-[#000000] hover:border-slate-600 text-slate-300 hover:text-white flex items-center justify-center transition border border-slate-800 shadow-sm"

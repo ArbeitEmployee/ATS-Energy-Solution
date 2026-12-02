@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { fallbackAboutContent, atsOfficialLogo } from '@/lib/data';
 import { getSetting } from '@/lib/api';
+import { normalizeLeadershipMembers } from '@/lib/leadership';
 import { AboutContent } from '@/types';
 
 export default function AboutPage() {
@@ -306,28 +307,20 @@ export default function AboutPage() {
           </div>
 
           <div className="space-y-6">
-            {[
-              {
-                key: 'ceo',
-                image: about.ceoImage,
-                name: about.ceoName || fallbackAboutContent.ceoName,
-                title: about.ceoTitle || fallbackAboutContent.ceoTitle,
-                message: about.ceoMessage || fallbackAboutContent.ceoMessage,
-                heading: 'Message from the Chief Executive Officer',
-                fallbackInitials: 'CEO',
-              },
-              {
-                key: 'md',
-                image: about.mdImage,
-                name: about.mdName || fallbackAboutContent.mdName,
-                title: about.mdTitle || fallbackAboutContent.mdTitle,
-                message: about.mdMessage || fallbackAboutContent.mdMessage,
-                heading: 'Message from the Managing Director',
-                fallbackInitials: 'MD',
-              },
-            ].map((leader) => (
+            {normalizeLeadershipMembers(about, fallbackAboutContent).map((leader, idx) => {
+              const initials = (leader.name || 'L')
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((w) => w[0]?.toUpperCase() || '')
+                .join('');
+              const heading = leader.title
+                ? `Message from ${leader.title}`
+                : 'Message from Leadership';
+
+              return (
               <div
-                key={leader.key}
+                key={leader.id || idx}
                 className="bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden flex flex-col md:flex-row min-h-[380px] lg:min-h-[420px]"
               >
                 {/* Left Profile Sidebar */}
@@ -340,7 +333,7 @@ export default function AboutPage() {
                     />
                   ) : (
                     <div className="w-44 h-56 sm:w-52 sm:h-64 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 font-bold text-3xl">
-                      {leader.fallbackInitials}
+                      {initials}
                     </div>
                   )}
 
@@ -360,7 +353,7 @@ export default function AboutPage() {
                   <div>
                     <div className="pb-4 border-b border-slate-200">
                       <h4 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-                        {leader.heading}
+                        {heading}
                       </h4>
                     </div>
 
@@ -379,7 +372,8 @@ export default function AboutPage() {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 

@@ -35,8 +35,9 @@ import {
   Clock,
   CheckCircle2
 } from 'lucide-react';
-import { Product, Attribute, Banner, Category, SubCategory, ServiceItem, PartnerReview, KeyClient, AboutContent, SocialMediaLinks, SEOMetadata, LegalContent, PopupSettings, Inquiry, FAQItem } from '@/types';
+import { Product, Attribute, Banner, Category, SubCategory, ServiceItem, PartnerReview, KeyClient, AboutContent, LeadershipMember, SocialMediaLinks, SEOMetadata, LegalContent, PopupSettings, Inquiry, FAQItem } from '@/types';
 import { fallbackProducts, initialBanners, fallbackCategories, fallbackServices, fallbackPartnerReviews, fallbackKeyClients, fallbackAboutContent, fallbackSocialMedia, fallbackSEO, fallbackLegalContent, fallbackPopupSettings, fallbackFAQs, atsOfficialLogo } from '@/lib/data';
+import { normalizeLeadershipMembers } from '@/lib/leadership';
 import {
   getInquiries,
   updateInquiryStatus,
@@ -55,6 +56,7 @@ import {
   deleteCategoryApi,
   getAllSettings,
   updateSetting,
+  resolveGoogleMapUrl,
 } from '@/lib/api';
 import Link from 'next/link';
 
@@ -66,8 +68,21 @@ export default function AdminDashboardPage() {
   const [services, setServices] = useState<ServiceItem[]>(fallbackServices);
   const [partnerReviews, setPartnerReviews] = useState<PartnerReview[]>(fallbackPartnerReviews);
   const [keyClients, setKeyClients] = useState<KeyClient[]>(fallbackKeyClients);
-  const [aboutData, setAboutData] = useState<AboutContent>(fallbackAboutContent);
+  const [aboutData, setAboutData] = useState<AboutContent>({
+    ...fallbackAboutContent,
+    leadershipMembers: normalizeLeadershipMembers(fallbackAboutContent, fallbackAboutContent),
+  });
   const [socials, setSocials] = useState<SocialMediaLinks>(fallbackSocialMedia);
+  const [contactInfo, setContactInfo] = useState({
+    address: 'Sonali Neer, Holding-615/9/1, Bosila Road, Mohammadpur, Dhaka-1207, Bangladesh',
+    phone: '+880 1848-160565 / +880 1711-703541',
+    hotline: '+880 1848 160565',
+    email: 'info@atsenergybd.com',
+    hours: 'Saturday - Thursday: 9:00 AM – 7:00 PM',
+    mapUrl: 'https://maps.app.goo.gl/dC2Uj7MDrC3J3BtXA?g_st=aw',
+    mapEmbedUrl: 'https://maps.google.com/maps?q=ATS+Energy+solutions,+Sonali+Neer,+Bosila+Rd,+Dhaka&t=&z=16&ie=UTF8&iwloc=&output=embed',
+  });
+  const [savingContact, setSavingContact] = useState(false);
   const [seo, setSeo] = useState<SEOMetadata>(fallbackSEO);
   const [legalData, setLegalData] = useState<LegalContent>(fallbackLegalContent);
   const [popupData, setPopupData] = useState<PopupSettings>(fallbackPopupSettings);
@@ -288,8 +303,15 @@ export default function AdminDashboardPage() {
       setServices(Array.isArray(settings.services) && settings.services.length > 0 ? settings.services : fallbackServices);
       setPartnerReviews(Array.isArray(settings.partner_reviews) && settings.partner_reviews.length > 0 ? settings.partner_reviews : fallbackPartnerReviews);
       setKeyClients(Array.isArray(settings.key_clients) && settings.key_clients.length > 0 ? settings.key_clients : fallbackKeyClients);
-      setAboutData(settings.about && settings.about.title ? settings.about : fallbackAboutContent);
+      const rawAbout = settings.about && settings.about.title ? settings.about : fallbackAboutContent;
+      setAboutData({
+        ...rawAbout,
+        leadershipMembers: normalizeLeadershipMembers(rawAbout, fallbackAboutContent),
+      });
       setSocials(settings.socials || fallbackSocialMedia);
+      if (settings.contact_info) {
+        setContactInfo((prev) => ({ ...prev, ...settings.contact_info }));
+      }
       setSeo(settings.seo || fallbackSEO);
       setLegalData(settings.legal && settings.legal.termsTitle ? settings.legal : fallbackLegalContent);
       setPopupData(settings.popup || fallbackPopupSettings);
@@ -1107,10 +1129,47 @@ export default function AdminDashboardPage() {
   const handleSaveAbout = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await updateSetting('about', aboutData);
+      const members = normalizeLeadershipMembers(aboutData, fallbackAboutContent);
+      const payload: AboutContent = {
+        ...aboutData,
+        leadershipMembers: members,
+        ceoName: members[0]?.name || '',
+        ceoTitle: members[0]?.title || '',
+        ceoImage: members[0]?.image || '',
+        ceoMessage: members[0]?.message || '',
+        mdName: members[1]?.name || '',
+        mdTitle: members[1]?.title || '',
+        mdImage: members[1]?.image || '',
+        mdMessage: members[1]?.message || '',
+      };
+      await updateSetting('about', payload);
+      setAboutData(payload);
       alert('About Us page content saved to database!');
     } catch (err: any) {
       alert('Failed to save About Us content: ' + (err.response?.data?.message || err.message));
+    }
+  };
+
+  // CONTACT INFO & GOOGLE MAP SAVE
+  const handleSaveContactInfo = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingContact(true);
+    try {
+      let nextEmbedUrl = contactInfo.mapEmbedUrl;
+      if (contactInfo.mapUrl) {
+        const resolved = await resolveGoogleMapUrl(contactInfo.mapUrl);
+        if (resolved.embedUrl) {
+          nextEmbedUrl = resolved.embedUrl;
+        }
+      }
+      const payload = { ...contactInfo, mapEmbedUrl: nextEmbedUrl };
+      await updateSetting('contact_info', payload);
+      setContactInfo(payload);
+      alert('Contact info & Google Map location saved to database!');
+    } catch (err: any) {
+      alert('Failed to save contact info: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setSavingContact(false);
     }
   };
 
@@ -2607,153 +2666,163 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
 
-              {/* Section 6: CEO & Message */}
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
-                <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2">
-                  6. CEO &amp; Message
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Section 6: Dynamic Leadership & Team Members */}
+              <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-5 shadow-sm">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-slate-700 mb-1">CEO Name</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Md. Rahman"
-                      value={aboutData.ceoName ?? ''}
-                      onChange={e => setAboutData({ ...aboutData, ceoName: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
+                    <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider">
+                      6. Leadership &amp; Team Members
+                    </h3>
+                    <p className="text-[11px] text-slate-500 mt-0.5">
+                      Add, edit, or remove leadership members shown on the About page
+                    </p>
                   </div>
-                  <div>
-                    <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Designation / Title</label>
-                    <input
-                      type="text"
-                      placeholder="Chief Executive Officer (CEO)"
-                      value={aboutData.ceoTitle ?? ''}
-                      onChange={e => setAboutData({ ...aboutData, ceoTitle: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const current = normalizeLeadershipMembers(aboutData, fallbackAboutContent);
+                      const newMember: LeadershipMember = {
+                        id: `leader_${Date.now()}`,
+                        name: '',
+                        title: '',
+                        image: '',
+                        message: '',
+                      };
+                      setAboutData({
+                        ...aboutData,
+                        leadershipMembers: [...current, newMember],
+                      });
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-xs cursor-pointer"
+                  >
+                    <PlusCircle className="w-3.5 h-3.5" />
+                    <span>+ Add Member</span>
+                  </button>
                 </div>
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-bold uppercase text-slate-700">CEO Photo (Upload or URL)</label>
-                    {aboutData.ceoImage && (
-                      <button
-                        type="button"
-                        onClick={() => setAboutData({ ...aboutData, ceoImage: '' })}
-                        className="text-[11px] font-bold text-rose-600 hover:underline"
-                      >
-                        Remove Photo
-                      </button>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-                    <label className="flex items-center justify-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 border-dashed rounded-xl cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-600 transition">
-                      <Upload className="w-4 h-4 text-emerald-600" />
-                      <span>Choose CEO Photo</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={e => handleImageFile(e, (val) => setAboutData({ ...aboutData, ceoImage: val }))}
-                      />
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Or paste CEO image URL"
-                      value={(aboutData.ceoImage || '').startsWith('data:') ? '' : (aboutData.ceoImage || '')}
-                      onChange={e => setAboutData({ ...aboutData, ceoImage: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900"
-                    />
-                  </div>
-                  {aboutData.ceoImage && (
-                    <img src={aboutData.ceoImage} alt="CEO" className="mt-2 w-16 h-16 rounded-xl object-cover border border-slate-200" />
-                  )}
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase text-slate-700 mb-1">CEO Message (বার্তা)</label>
-                  <textarea
-                    rows={4}
-                    placeholder="Write CEO's message here..."
-                    value={aboutData.ceoMessage ?? ''}
-                    onChange={e => setAboutData({ ...aboutData, ceoMessage: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
-              </div>
 
-              {/* Section 7: Managing Director & Message */}
-              <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4 shadow-sm">
-                <h3 className="text-sm font-black text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2">
-                  7. Managing Director &amp; Message
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Managing Director Name</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Md. Karim"
-                      value={aboutData.mdName ?? ''}
-                      onChange={e => setAboutData({ ...aboutData, mdName: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Designation / Title</label>
-                    <input
-                      type="text"
-                      placeholder="Managing Director (MD)"
-                      value={aboutData.mdTitle ?? ''}
-                      onChange={e => setAboutData({ ...aboutData, mdTitle: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className="block text-xs font-bold uppercase text-slate-700">Managing Director Photo (Upload or URL)</label>
-                    {aboutData.mdImage && (
-                      <button
-                        type="button"
-                        onClick={() => setAboutData({ ...aboutData, mdImage: '' })}
-                        className="text-[11px] font-bold text-rose-600 hover:underline"
+                <div className="space-y-6">
+                  {normalizeLeadershipMembers(aboutData, fallbackAboutContent).map((member, index, allMembers) => {
+                    const updateMember = (patch: Partial<LeadershipMember>) => {
+                      const updated = allMembers.map((m, i) =>
+                        i === index ? { ...m, ...patch } : m
+                      );
+                      setAboutData({ ...aboutData, leadershipMembers: updated });
+                    };
+                    const removeMember = () => {
+                      if (allMembers.length <= 1) {
+                        alert('At least one leadership member is required.');
+                        return;
+                      }
+                      const updated = allMembers.filter((_, i) => i !== index);
+                      setAboutData({ ...aboutData, leadershipMembers: updated });
+                    };
+
+                    return (
+                      <div
+                        key={member.id || index}
+                        className="border border-slate-200 rounded-2xl p-5 space-y-4 bg-slate-50/40"
                       >
-                        Remove Photo
-                      </button>
-                    )}
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-                    <label className="flex items-center justify-center gap-2 px-4 py-2 bg-slate-50 border border-slate-200 border-dashed rounded-xl cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-600 transition">
-                      <Upload className="w-4 h-4 text-blue-600" />
-                      <span>Choose MD Photo</span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={e => handleImageFile(e, (val) => setAboutData({ ...aboutData, mdImage: val }))}
-                      />
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Or paste MD image URL"
-                      value={(aboutData.mdImage || '').startsWith('data:') ? '' : (aboutData.mdImage || '')}
-                      onChange={e => setAboutData({ ...aboutData, mdImage: e.target.value })}
-                      className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900"
-                    />
-                  </div>
-                  {aboutData.mdImage && (
-                    <img src={aboutData.mdImage} alt="Managing Director" className="mt-2 w-16 h-16 rounded-xl object-cover border border-slate-200" />
-                  )}
-                </div>
-                <div>
-                  <label className="block text-xs font-bold uppercase text-slate-700 mb-1">Managing Director Message (বার্তা)</label>
-                  <textarea
-                    rows={4}
-                    placeholder="Write Managing Director's message here..."
-                    value={aboutData.mdMessage ?? ''}
-                    onChange={e => setAboutData({ ...aboutData, mdMessage: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
+                        <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
+                          <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
+                            Member #{index + 1} {member.name ? `— ${member.name}` : ''}
+                          </span>
+                          {allMembers.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={removeMember}
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:underline cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              <span>Remove</span>
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div>
+                            <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
+                              Member Name
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="e.g. Md. Rahman"
+                              value={member.name ?? ''}
+                              onChange={(e) => updateMember({ name: e.target.value })}
+                              className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
+                              Designation / Title
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="e.g. Chief Executive Officer (CEO)"
+                              value={member.title ?? ''}
+                              onChange={(e) => updateMember({ title: e.target.value })}
+                              className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="block text-xs font-bold uppercase text-slate-700">
+                              Member Photo (Upload or URL)
+                            </label>
+                            {member.image && (
+                              <button
+                                type="button"
+                                onClick={() => updateMember({ image: '' })}
+                                className="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer"
+                              >
+                                Remove Photo
+                              </button>
+                            )}
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                            <label className="flex items-center justify-center gap-2 px-4 py-2 bg-white border border-slate-200 border-dashed rounded-xl cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-600 transition">
+                              <Upload className="w-4 h-4 text-emerald-600" />
+                              <span>Choose Photo</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={(e) => handleImageFile(e, (val) => updateMember({ image: val }))}
+                              />
+                            </label>
+                            <input
+                              type="text"
+                              placeholder="Or paste image URL"
+                              value={(member.image || '').startsWith('data:') ? '' : (member.image || '')}
+                              onChange={(e) => updateMember({ image: e.target.value })}
+                              className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900"
+                            />
+                          </div>
+                          {member.image && (
+                            <img
+                              src={member.image}
+                              alt={member.name || 'Member'}
+                              className="mt-2 w-16 h-16 rounded-xl object-cover object-top border border-slate-200 bg-white"
+                            />
+                          )}
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
+                            Member Message (বার্তা)
+                          </label>
+                          <textarea
+                            rows={4}
+                            placeholder="Write member's message here..."
+                            value={member.message ?? ''}
+                            onChange={(e) => updateMember({ message: e.target.value })}
+                            className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -3527,7 +3596,95 @@ export default function AdminDashboardPage() {
                   type="submit"
                   className="px-8 py-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white shadow-md transition"
                 >
-                  Save
+                  Save Social Links
+                </button>
+              </div>
+            </form>
+
+            {/* Contact Page & Google Map Location Settings */}
+            <form onSubmit={handleSaveContactInfo} className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
+              <div className="border-b border-slate-100 pb-3">
+                <h3 className="text-base font-bold text-slate-900">Contact Page &amp; Google Map Location</h3>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Update office contact details and paste your Google Maps share link or embed URL
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="space-y-1 sm:col-span-2">
+                  <label className="block text-xs font-bold uppercase text-slate-700">
+                    Google Map Link (Share Link or Embed URL)
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="https://maps.app.goo.gl/..."
+                    value={contactInfo.mapUrl}
+                    onChange={(e) => setContactInfo({ ...contactInfo, mapUrl: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                  <span className="text-[10px] text-slate-400">
+                    Paste any Google Maps link (e.g. https://maps.app.goo.gl/dC2Uj7MDrC3J3BtXA?g_st=aw) — it will auto-embed on the Contact page.
+                  </span>
+                </div>
+
+                <div className="space-y-1 sm:col-span-2">
+                  <label className="block text-xs font-bold uppercase text-slate-700">Office Address</label>
+                  <input
+                    type="text"
+                    value={contactInfo.address}
+                    onChange={(e) => setContactInfo({ ...contactInfo, address: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-slate-700">Hotline</label>
+                  <input
+                    type="text"
+                    value={contactInfo.hotline}
+                    onChange={(e) => setContactInfo({ ...contactInfo, hotline: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-slate-700">Phone Numbers</label>
+                  <input
+                    type="text"
+                    value={contactInfo.phone}
+                    onChange={(e) => setContactInfo({ ...contactInfo, phone: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-slate-700">Support Email</label>
+                  <input
+                    type="email"
+                    value={contactInfo.email}
+                    onChange={(e) => setContactInfo({ ...contactInfo, email: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-slate-700">Business Hours</label>
+                  <input
+                    type="text"
+                    value={contactInfo.hours}
+                    onChange={(e) => setContactInfo({ ...contactInfo, hours: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-slate-100 flex justify-end">
+                <button
+                  type="submit"
+                  disabled={savingContact}
+                  className="px-8 py-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white shadow-md transition"
+                >
+                  {savingContact ? 'Saving...' : 'Save Contact & Map'}
                 </button>
               </div>
             </form>

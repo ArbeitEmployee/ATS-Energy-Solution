@@ -160,6 +160,14 @@ export interface RightChoiceItem {
   icon?: string;
 }
 
+export interface LeadershipMember {
+  id: string;
+  name: string;
+  title: string;
+  image?: string;
+  message: string;
+}
+
 export interface AboutContent {
   tagline: string;
   title: string;
@@ -179,6 +187,7 @@ export interface AboutContent {
   rightChoiceSubtitle?: string;
   rightChoiceTitle?: string;
   rightChoiceCards?: RightChoiceItem[];
+  leadershipMembers?: LeadershipMember[];
   ceoName?: string;
   ceoTitle?: string;
   ceoImage?: string;

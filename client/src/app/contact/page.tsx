@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { MapPin, Phone, Mail, Clock, Send, CheckCircle2 } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock, Send, CheckCircle2, ExternalLink } from 'lucide-react';
 import { submitInquiry, getSetting } from '@/lib/api';
 
 const DEFAULT_CONTACT_INFO = {
@@ -9,7 +9,9 @@ const DEFAULT_CONTACT_INFO = {
   phone: '+880 1848-160565 / +880 1711-703541',
   hotline: '+880 1848 160565',
   email: 'info@atsenergybd.com',
-  hours: 'Saturday - Thursday: 9:00 AM – 7:00 PM'
+  hours: 'Saturday - Thursday: 9:00 AM – 7:00 PM',
+  mapUrl: 'https://maps.app.goo.gl/dC2Uj7MDrC3J3BtXA?g_st=aw',
+  mapEmbedUrl: 'https://maps.google.com/maps?q=ATS+Energy+solutions,+Sonali+Neer,+Bosila+Rd,+Dhaka&t=&z=16&ie=UTF8&iwloc=&output=embed'
 };
 
 export default function ContactPage() {
@@ -281,7 +283,23 @@ export default function ContactPage() {
 
       {/* Location Map */}
       <section className="pb-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 space-y-3">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              Our Office Location
+            </h2>
+            {contactInfo.mapUrl && (
+              <a
+                href={contactInfo.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
+              >
+                <span>Open in Google Maps</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            )}
+          </div>
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden h-[300px] sm:h-[400px] lg:h-[440px]">
             <iframe
               title="ATS Energy Official Location Map"
@@ -291,7 +309,7 @@ export default function ContactPage() {
               loading="lazy"
               allowFullScreen
               referrerPolicy="no-referrer-when-downgrade"
-              src={`https://maps.google.com/maps?q=${encodedMapAddress}&t=&z=15&ie=UTF8&iwloc=&output=embed`}
+              src={contactInfo.mapEmbedUrl || `https://maps.google.com/maps?q=${encodedMapAddress}&t=&z=16&ie=UTF8&iwloc=&output=embed`}
             />
           </div>
         </div>
