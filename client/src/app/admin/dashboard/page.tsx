@@ -83,6 +83,8 @@ export default function AdminDashboardPage() {
     mapEmbedUrl: 'https://maps.google.com/maps?q=ATS+Energy+solutions,+Sonali+Neer,+Bosila+Rd,+Dhaka&t=&z=16&ie=UTF8&iwloc=&output=embed',
   });
   const [savingContact, setSavingContact] = useState(false);
+  const [editingLeaderId, setEditingLeaderId] = useState<string | null>(null);
+  const [deleteLeaderConfirm, setDeleteLeaderConfirm] = useState<{ id: string; name: string } | null>(null);
   const [seo, setSeo] = useState<SEOMetadata>(fallbackSEO);
   const [legalData, setLegalData] = useState<LegalContent>(fallbackLegalContent);
   const [popupData, setPopupData] = useState<PopupSettings>(fallbackPopupSettings);
@@ -2681,8 +2683,9 @@ export default function AdminDashboardPage() {
                     type="button"
                     onClick={() => {
                       const current = normalizeLeadershipMembers(aboutData, fallbackAboutContent);
+                      const newId = `leader_${Date.now()}`;
                       const newMember: LeadershipMember = {
-                        id: `leader_${Date.now()}`,
+                        id: newId,
                         name: '',
                         title: '',
                         image: '',
@@ -2692,6 +2695,7 @@ export default function AdminDashboardPage() {
                         ...aboutData,
                         leadershipMembers: [...current, newMember],
                       });
+                      setEditingLeaderId(newId);
                     }}
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-xs cursor-pointer"
                   >
@@ -2700,131 +2704,228 @@ export default function AdminDashboardPage() {
                   </button>
                 </div>
 
-                <div className="space-y-6">
+                <div className="space-y-4">
                   {normalizeLeadershipMembers(aboutData, fallbackAboutContent).map((member, index, allMembers) => {
+                    const memberKey = member.id || `leader_idx_${index}`;
+                    const isEditing = editingLeaderId === memberKey;
+
                     const updateMember = (patch: Partial<LeadershipMember>) => {
                       const updated = allMembers.map((m, i) =>
                         i === index ? { ...m, ...patch } : m
                       );
                       setAboutData({ ...aboutData, leadershipMembers: updated });
                     };
-                    const removeMember = () => {
-                      if (allMembers.length <= 1) {
-                        alert('At least one leadership member is required.');
-                        return;
-                      }
-                      const updated = allMembers.filter((_, i) => i !== index);
-                      setAboutData({ ...aboutData, leadershipMembers: updated });
-                    };
 
                     return (
                       <div
-                        key={member.id || index}
+                        key={memberKey}
                         className="border border-slate-200 rounded-2xl p-5 space-y-4 bg-slate-50/40"
                       >
-                        <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
-                          <span className="text-xs font-black text-slate-800 uppercase tracking-wider">
-                            Member #{index + 1} {member.name ? `— ${member.name}` : ''}
-                          </span>
-                          {allMembers.length > 1 && (
+                        {/* Compact Header with Edit & Delete Buttons */}
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                          <div className="flex items-center gap-3.5 min-w-0">
+                            {member.image ? (
+                              <img
+                                src={member.image}
+                                alt={member.name || 'Member'}
+                                className="w-14 h-14 rounded-xl object-cover object-top border border-slate-200 bg-white shrink-0"
+                              />
+                            ) : (
+                              <div className="w-14 h-14 rounded-xl bg-slate-200/70 border border-slate-200 flex items-center justify-center text-slate-600 font-bold text-sm shrink-0">
+                                {(member.name || 'M').charAt(0).toUpperCase()}
+                              </div>
+                            )}
+                            <div className="min-w-0">
+                              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                Member #{index + 1}
+                              </div>
+                              <h4 className="text-sm font-black text-slate-900 truncate">
+                                {member.name || 'Untitled Member'}
+                              </h4>
+                              <p className="text-xs font-semibold text-emerald-700 truncate">
+                                {member.title || 'No designation set'}
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
                             <button
                               type="button"
-                              onClick={removeMember}
-                              className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:underline cursor-pointer"
+                              onClick={() => setEditingLeaderId(isEditing ? null : memberKey)}
+                              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                                isEditing
+                                  ? 'bg-emerald-600 text-white hover:bg-emerald-500'
+                                  : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-100'
+                              }`}
                             >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              <span>Remove</span>
+                              <Edit2 className="w-3.5 h-3.5" />
+                              <span>{isEditing ? 'Done' : 'Edit'}</span>
                             </button>
-                          )}
-                        </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          <div>
-                            <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
-                              Member Name
-                            </label>
-                            <input
-                              type="text"
-                              placeholder="e.g. Md. Rahman"
-                              value={member.name ?? ''}
-                              onChange={(e) => updateMember({ name: e.target.value })}
-                              className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
-                              Designation / Title
-                            </label>
-                            <input
-                              type="text"
-                              placeholder="e.g. Chief Executive Officer (CEO)"
-                              value={member.title ?? ''}
-                              onChange={(e) => updateMember({ title: e.target.value })}
-                              className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                            />
-                          </div>
-                        </div>
-
-                        <div>
-                          <div className="flex items-center justify-between mb-1">
-                            <label className="block text-xs font-bold uppercase text-slate-700">
-                              Member Photo (Upload or URL)
-                            </label>
-                            {member.image && (
+                            {allMembers.length > 1 && (
                               <button
                                 type="button"
-                                onClick={() => updateMember({ image: '' })}
-                                className="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer"
+                                onClick={() =>
+                                  setDeleteLeaderConfirm({
+                                    id: memberKey,
+                                    name: member.name || `Member #${index + 1}`,
+                                  })
+                                }
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-bold transition cursor-pointer"
                               >
-                                Remove Photo
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Delete</span>
                               </button>
                             )}
                           </div>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-                            <label className="flex items-center justify-center gap-2 px-4 py-2 bg-white border border-slate-200 border-dashed rounded-xl cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-600 transition">
-                              <Upload className="w-4 h-4 text-emerald-600" />
-                              <span>Choose Photo</span>
-                              <input
-                                type="file"
-                                accept="image/*"
-                                className="hidden"
-                                onChange={(e) => handleImageFile(e, (val) => updateMember({ image: val }))}
-                              />
-                            </label>
-                            <input
-                              type="text"
-                              placeholder="Or paste image URL"
-                              value={(member.image || '').startsWith('data:') ? '' : (member.image || '')}
-                              onChange={(e) => updateMember({ image: e.target.value })}
-                              className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900"
-                            />
-                          </div>
-                          {member.image && (
-                            <img
-                              src={member.image}
-                              alt={member.name || 'Member'}
-                              className="mt-2 w-16 h-16 rounded-xl object-cover object-top border border-slate-200 bg-white"
-                            />
-                          )}
                         </div>
 
-                        <div>
-                          <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
-                            Member Message (বার্তা)
-                          </label>
-                          <textarea
-                            rows={4}
-                            placeholder="Write member's message here..."
-                            value={member.message ?? ''}
-                            onChange={(e) => updateMember({ message: e.target.value })}
-                            className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                          />
-                        </div>
+                        {!isEditing && member.message && (
+                          <p className="text-xs text-slate-600 line-clamp-2 pl-0 sm:pl-[4.375rem]">
+                            {member.message}
+                          </p>
+                        )}
+
+                        {/* Expanded Edit Form (Only visible when Edit is clicked) */}
+                        {isEditing && (
+                          <div className="pt-4 border-t border-slate-200/80 space-y-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              <div>
+                                <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
+                                  Member Name
+                                </label>
+                                <input
+                                  type="text"
+                                  placeholder="e.g. Md. Rahman"
+                                  value={member.name ?? ''}
+                                  onChange={(e) => updateMember({ name: e.target.value })}
+                                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                />
+                              </div>
+                              <div>
+                                <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
+                                  Designation / Title
+                                </label>
+                                <input
+                                  type="text"
+                                  placeholder="e.g. Chief Executive Officer (CEO)"
+                                  value={member.title ?? ''}
+                                  onChange={(e) => updateMember({ title: e.target.value })}
+                                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                                />
+                              </div>
+                            </div>
+
+                            <div>
+                              <div className="flex items-center justify-between mb-1">
+                                <label className="block text-xs font-bold uppercase text-slate-700">
+                                  Member Photo (Upload or URL)
+                                </label>
+                                {member.image && (
+                                  <button
+                                    type="button"
+                                    onClick={() => updateMember({ image: '' })}
+                                    className="text-[11px] font-bold text-rose-600 hover:underline cursor-pointer"
+                                  >
+                                    Remove Photo
+                                  </button>
+                                )}
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                                <label className="flex items-center justify-center gap-2 px-4 py-2 bg-white border border-slate-200 border-dashed rounded-xl cursor-pointer hover:bg-slate-100 text-xs font-bold text-slate-600 transition">
+                                  <Upload className="w-4 h-4 text-emerald-600" />
+                                  <span>Choose Photo</span>
+                                  <input
+                                    type="file"
+                                    accept="image/*"
+                                    className="hidden"
+                                    onChange={(e) => handleImageFile(e, (val) => updateMember({ image: val }))}
+                                  />
+                                </label>
+                                <input
+                                  type="text"
+                                  placeholder="Or paste image URL"
+                                  value={(member.image || '').startsWith('data:') ? '' : (member.image || '')}
+                                  onChange={(e) => updateMember({ image: e.target.value })}
+                                  className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2 text-xs text-slate-900"
+                                />
+                              </div>
+                              {member.image && (
+                                <img
+                                  src={member.image}
+                                  alt={member.name || 'Member'}
+                                  className="mt-2 w-16 h-16 rounded-xl object-cover object-top border border-slate-200 bg-white"
+                                />
+                              )}
+                            </div>
+
+                            <div>
+                              <label className="block text-xs font-bold uppercase text-slate-700 mb-1">
+                                Member Message (বার্তা)
+                              </label>
+                              <textarea
+                                rows={4}
+                                placeholder="Write member's message here..."
+                                value={member.message ?? ''}
+                                onChange={(e) => updateMember({ message: e.target.value })}
+                                className="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                              />
+                            </div>
+                          </div>
+                        )}
                       </div>
                     );
                   })}
                 </div>
               </div>
+
+              {/* Delete Confirmation Popup Modal */}
+              {deleteLeaderConfirm && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+                  <div className="bg-white border border-slate-200 rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+                    <div className="flex items-start gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                        <Trash2 className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h4 className="text-base font-bold text-slate-900">
+                          Delete Leadership Member?
+                        </h4>
+                        <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                          Are you sure you want to remove <strong className="text-slate-900">{deleteLeaderConfirm.name}</strong>? Click &ldquo;Save&rdquo; after deleting to update the live About page.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2.5 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setDeleteLeaderConfirm(null)}
+                        className="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition cursor-pointer"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const current = normalizeLeadershipMembers(aboutData, fallbackAboutContent);
+                          const updated = current.filter(
+                            (m, idx) => (m.id || `leader_idx_${idx}`) !== deleteLeaderConfirm.id
+                          );
+                          setAboutData({ ...aboutData, leadershipMembers: updated });
+                          if (editingLeaderId === deleteLeaderConfirm.id) {
+                            setEditingLeaderId(null);
+                          }
+                          setDeleteLeaderConfirm(null);
+                        }}
+                        className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer"
+                      >
+                        Yes, Delete
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               <div className="flex justify-end pt-2">
                 <button
