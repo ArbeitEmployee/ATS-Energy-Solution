@@ -9,6 +9,39 @@ const DEFAULT_API_URL = process.env.NODE_ENV === 'production'
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL;
 
 const serverJsonCache = new Map<string, { data: unknown; expiresAt: number }>();
+const clientCache = new Map<string, { data: unknown; expiresAt: number }>();
+const clientInFlight = new Map<string, Promise<unknown>>();
+const CLIENT_CACHE_TTL_MS = 20_000;
+
+export function clearClientApiCache() {
+  clientCache.clear();
+  serverJsonCache.clear();
+}
+
+async function fetchClientCached<T>(key: string, fetcher: () => Promise<T>): Promise<T> {
+  const now = Date.now();
+  const cached = clientCache.get(key);
+  if (cached && cached.expiresAt > now) {
+    return cached.data as T;
+  }
+
+  const existing = clientInFlight.get(key);
+  if (existing) {
+    return existing as Promise<T>;
+  }
+
+  const promise = fetcher()
+    .then((data) => {
+      clientCache.set(key, { data, expiresAt: Date.now() + CLIENT_CACHE_TTL_MS });
+      return data;
+    })
+    .finally(() => {
+      clientInFlight.delete(key);
+    });
+
+  clientInFlight.set(key, promise);
+  return promise;
+}
 
 async function fetchServerJson<T = any>(path: string, timeoutMs = 12000): Promise<T | null> {
   const now = Date.now();
@@ -149,14 +182,14 @@ export const getProducts = async (params?: { category?: string; search?: string;
       return filterFallbackProducts(params);
     }
 
-    const res = await api.get('/products', {
-      params,
-      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' }
+    const cacheKey = `products:${JSON.stringify(params || {})}`;
+    return await fetchClientCached(cacheKey, async () => {
+      const res = await api.get('/products', { params });
+      if (Array.isArray(res.data?.data)) {
+        return res.data.data;
+      }
+      return filterFallbackProducts(params);
     });
-    if (Array.isArray(res.data?.data)) {
-      return res.data.data;
-    }
-    return filterFallbackProducts(params);
   } catch (err) {
     return filterFallbackProducts(params);
   }
@@ -164,16 +197,19 @@ export const getProducts = async (params?: { category?: string; search?: string;
 
 export const createProduct = async (data: Partial<Product>) => {
   const res = await api.post('/products', data);
+  clearClientApiCache();
   return res.data;
 };
 
 export const updateProduct = async (idOrSlug: string, data: Partial<Product>) => {
   const res = await api.put(`/products/${idOrSlug}`, data);
+  clearClientApiCache();
   return res.data;
 };
 
 export const deleteProductApi = async (idOrSlug: string) => {
   const res = await api.delete(`/products/${idOrSlug}`);
+  clearClientApiCache();
   return res.data;
 };
 
@@ -207,13 +243,13 @@ export const getCategories = async (): Promise<Category[]> => {
       return fallbackCategories;
     }
 
-    const res = await api.get('/categories', {
-      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' }
+    return await fetchClientCached('categories', async () => {
+      const res = await api.get('/categories');
+      if (Array.isArray(res.data?.data)) {
+        return res.data.data;
+      }
+      return fallbackCategories;
     });
-    if (Array.isArray(res.data?.data)) {
-      return res.data.data;
-    }
-    return fallbackCategories;
   } catch (err) {
     return fallbackCategories;
   }
@@ -221,16 +257,19 @@ export const getCategories = async (): Promise<Category[]> => {
 
 export const createCategory = async (data: Partial<Category>) => {
   const res = await api.post('/categories', data);
+  clearClientApiCache();
   return res.data;
 };
 
 export const updateCategory = async (idOrSlug: string, data: Partial<Category>) => {
   const res = await api.put(`/categories/${idOrSlug}`, data);
+  clearClientApiCache();
   return res.data;
 };
 
 export const deleteCategoryApi = async (idOrSlug: string) => {
   const res = await api.delete(`/categories/${idOrSlug}`);
+  clearClientApiCache();
   return res.data;
 };
 
@@ -244,13 +283,13 @@ export const getAllSettings = async (): Promise<Record<string, any>> => {
       return {};
     }
 
-    const res = await api.get('/settings', {
-      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' }
+    return await fetchClientCached('settings:all', async () => {
+      const res = await api.get('/settings');
+      if (res.data?.success && res.data.data) {
+        return res.data.data;
+      }
+      return {};
     });
-    if (res.data?.success && res.data.data) {
-      return res.data.data;
-    }
-    return {};
   } catch (err) {
     return {};
   }
@@ -263,10 +302,16 @@ export const getSetting = async <T = any>(key: string): Promise<T | null> => {
       return json?.data ?? null;
     }
 
-    const res = await api.get(`/settings/${key}`, {
-      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' }
+    const allCached = clientCache.get('settings:all');
+    if (allCached && allCached.expiresAt > Date.now()) {
+      const map = allCached.data as Record<string, any>;
+      if (key in map) return map[key] as T;
+    }
+
+    return await fetchClientCached(`settings:${key}`, async () => {
+      const res = await api.get(`/settings/${key}`);
+      return res.data?.data ?? null;
     });
-    return res.data?.data ?? null;
   } catch (err) {
     return null;
   }
@@ -274,6 +319,7 @@ export const getSetting = async <T = any>(key: string): Promise<T | null> => {
 
 export const updateSetting = async (key: string, value: any) => {
   const res = await api.put(`/settings/${key}`, { value });
+  clearClientApiCache();
   return res.data;
 };
 
@@ -302,11 +348,13 @@ export const getBanners = async (): Promise<Banner[]> => {
       return [];
     }
 
-    const res = await api.get('/banners');
-    if (res.data?.success && Array.isArray(res.data.data)) {
-      return res.data.data;
-    }
-    return [];
+    return await fetchClientCached('banners', async () => {
+      const res = await api.get('/banners');
+      if (res.data?.success && Array.isArray(res.data.data)) {
+        return res.data.data;
+      }
+      return [];
+    });
   } catch (err) {
     return [];
   }
@@ -314,16 +362,19 @@ export const getBanners = async (): Promise<Banner[]> => {
 
 export const createBanner = async (data: Partial<Banner>) => {
   const res = await api.post('/banners', data);
+  clearClientApiCache();
   return res.data;
 };
 
 export const updateBanner = async (id: string, data: Partial<Banner>) => {
   const res = await api.put(`/banners/${id}`, data);
+  clearClientApiCache();
   return res.data;
 };
 
 export const deleteBannerApi = async (id: string) => {
   const res = await api.delete(`/banners/${id}`);
+  clearClientApiCache();
   return res.data;
 };
 

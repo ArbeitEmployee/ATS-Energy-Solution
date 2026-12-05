@@ -58,6 +58,7 @@ import {
   getAllSettings,
   updateSetting,
   resolveGoogleMapUrl,
+  uploadImage,
 } from '@/lib/api';
 import Link from 'next/link';
 
@@ -477,11 +478,22 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleImageFile = (e: React.ChangeEvent<HTMLInputElement>, setter: (val: string) => void) => {
+  const handleImageFile = async (e: React.ChangeEvent<HTMLInputElement>, setter: (val: string) => void) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Check file size: if larger than 2MB, compress using canvas
+    // Upload directly to Cloudinary first so URLs are lightweight and CDN-hosted
+    try {
+      const cloudinaryUrl = await uploadImage(file, 'atsenergybd');
+      if (cloudinaryUrl) {
+        setter(cloudinaryUrl);
+        return;
+      }
+    } catch {
+      // Fallback to local compressed base64 if upload endpoint is unavailable
+    }
+
+    // Fallback: compress using canvas
     const reader = new FileReader();
     reader.onload = (event) => {
       const img = new Image();
@@ -3769,8 +3781,25 @@ export default function AdminDashboardPage() {
                   key={cli.id || cli._id || idx}
                   className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col items-center justify-between shadow-sm hover:shadow-md transition relative group"
                 >
-                  <div className="w-full h-20 flex items-center justify-center p-2 mb-2">
-                    <img src={cli.logo} alt={cli.name} className="max-h-full max-w-full object-contain grayscale group-hover:grayscale-0 transition" />
+                  <div className="w-full h-20 flex items-center justify-center p-2 mb-2 bg-slate-50 rounded-xl overflow-hidden">
+                    {cli.logo && !cli.logo.includes('wp-content/uploads') ? (
+                      <img
+                        src={cli.logo}
+                        alt={cli.name}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          const next = e.currentTarget.nextElementSibling as HTMLElement | null;
+                          if (next) next.style.display = 'flex';
+                        }}
+                        className="max-h-full max-w-full object-contain grayscale group-hover:grayscale-0 transition"
+                      />
+                    ) : null}
+                    <div
+                      style={{ display: !cli.logo || cli.logo.includes('wp-content/uploads') ? 'flex' : 'none' }}
+                      className="w-full h-full items-center justify-center text-slate-400 text-[10px] font-semibold text-center px-2"
+                    >
+                      No Logo Uploaded
+                    </div>
                   </div>
                   <span className="text-[11px] font-bold text-slate-800 text-center truncate w-full block mb-2">
                     {cli.name}

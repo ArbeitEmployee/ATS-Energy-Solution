@@ -3,6 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const dotenv = require('dotenv');
+const zlib = require('zlib');
 const connectDB = require('./config/db');
 
 dotenv.config();
@@ -72,6 +73,72 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
+
+// Fast in-memory cache + gzip compression for public read endpoints
+const PUBLIC_CACHE_TTL_MS = 60_000;
+const responseCache = new Map();
+const CACHEABLE_PREFIXES = ['/api/products', '/api/categories', '/api/banners', '/api/settings'];
+
+const isCacheableGet = (req) =>
+  req.method === 'GET' &&
+  CACHEABLE_PREFIXES.some((prefix) => req.path === prefix || req.path.startsWith(`${prefix}/`));
+
+app.use((req, res, next) => {
+  // Invalidate cache on any write operation
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+    responseCache.clear();
+    return next();
+  }
+
+  if (!isCacheableGet(req)) {
+    return next();
+  }
+
+  const cacheKey = req.originalUrl;
+  const cached = responseCache.get(cacheKey);
+  const acceptsGzip = (req.headers['accept-encoding'] || '').includes('gzip');
+
+  if (cached && cached.expiresAt > Date.now()) {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+    res.setHeader('X-Cache', 'HIT');
+    if (acceptsGzip && cached.gzipped) {
+      res.setHeader('Content-Encoding', 'gzip');
+      res.setHeader('Vary', 'Accept-Encoding, Origin');
+      return res.status(200).send(cached.gzipped);
+    }
+    return res.status(200).send(cached.raw);
+  }
+
+  const originalJson = res.json.bind(res);
+  res.json = (body) => {
+    if (res.statusCode === 200 && body && body.success !== false) {
+      try {
+        const raw = Buffer.from(JSON.stringify(body), 'utf8');
+        const gzipped = raw.length > 1024 ? zlib.gzipSync(raw, { level: 6 }) : null;
+        responseCache.set(cacheKey, {
+          raw,
+          gzipped,
+          expiresAt: Date.now() + PUBLIC_CACHE_TTL_MS
+        });
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=30, stale-while-revalidate=60');
+        res.setHeader('X-Cache', 'MISS');
+        if (acceptsGzip && gzipped) {
+          res.setHeader('Content-Encoding', 'gzip');
+          res.setHeader('Vary', 'Accept-Encoding, Origin');
+          return res.status(200).send(gzipped);
+        }
+        return res.status(200).send(raw);
+      } catch {
+        return originalJson(body);
+      }
+    }
+    return originalJson(body);
+  };
+
+  next();
+});
 
 // Fallback in-memory cache/data if MongoDB is not running locally yet
 const { categories: fallbackCategories, products: fallbackProducts } = require('./data/seedData');

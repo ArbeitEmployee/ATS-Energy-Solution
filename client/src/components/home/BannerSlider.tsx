@@ -31,7 +31,9 @@ export default function BannerSlider({ initialBanners }: BannerSliderProps) {
       }
     };
 
-    syncBanners();
+    if (!initialBanners || initialBanners.length === 0) {
+      syncBanners();
+    }
     const onFocusOrVisible = () => {
       if (document.visibilityState === 'visible') syncBanners();
     };

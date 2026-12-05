@@ -1,6 +1,6 @@
 import { Product, Category, Banner, ServiceItem, PartnerReview, KeyClient, AboutContent, SocialMediaLinks, SEOMetadata, PopupSettings, FAQItem } from '@/types';
 
-export const atsOfficialLogo = "https://atsenergybd.com/wp-content/uploads/2025/09/PHOTO-2026-11-04-12-23-02.jpg";
+export const atsOfficialLogo = "/favicon.jpg";
 
 export const initialBanners: Banner[] = [];
 
@@ -788,7 +788,7 @@ export const fallbackAboutContent: AboutContent = {
   tagline: "Who we are >",
   title: "ABOUT US",
   aboutText: "ATS Energy Solution is a trusted Manufacturer and supplier of premium electrical and solar products in Bangladesh. We provide high-quality lighting solutions, electrical accessories, durable cables, and advanced solar systems for residential, commercial, and industrial use.",
-  image: "https://atsenergybd.com/wp-content/uploads/elementor/thumbs/PHOTO-2026-11-04-12-03-12-rvuhbsabuhte5d5zw4f7uijeo5iukh2iblz1bfskdo.jpg",
+  image: "/assets/images/intro/about-bulb-concept.jpg",
   visionTitle: "Our Vision",
   visionText: "To expand our presence worldwide and build long-term business relationships based on trust, quality, and customer satisfaction.",
   missionTitle: "Our Mission",
@@ -864,7 +864,7 @@ export const fallbackSEO: SEOMetadata = {
   metaTitle: "ATS ENERGY SOLUTIONS | Industrial Electrical & Solar Technology Bangladesh",
   metaDescription: "ATS Energy Solution is a verified Manufacturer and supplier of premium electrical and solar products in Bangladesh including AC/Emergency LED lights, switches, pure copper cables, and solar arrays.",
   metaKeywords: "ATS Energy, ATS Energy Solution, electrical manufacturer Bangladesh, LED light supplier Dhaka, Gang switch, pure copper cable BDS 900, solar auto charge controller, MCB circuit breakers",
-  ogImage: "https://atsenergybd.com/wp-content/uploads/2025/09/PHOTO-2026-11-04-12-23-02.jpg",
+  ogImage: "/favicon.jpg",
   canonicalUrl: "https://atsenergybd.com",
   author: "ATS Energy Solutions",
   googleSiteVerification: "google-site-verification-code-sample"
@@ -917,6 +917,6 @@ export const fallbackPopupSettings: PopupSettings = {
   formTitle: "GET A QUOTATION",
   formSubtitle: "Please fill up this form correctly, we will contact you as soon as possible",
   submitButtonText: "SEND",
-  imageUrl: "https://atsenergybd.com/wp-content/uploads/2025/09/WhatsApp-Image-2025-09-07-at-17.26.36-2-768x305.jpeg",
+  imageUrl: "/images/services-solar-bg-hd.jpg",
   imageLinkUrl: "/products"
 };

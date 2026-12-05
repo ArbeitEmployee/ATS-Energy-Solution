@@ -24,6 +24,10 @@ export default function PartnerReviewsAndClients({
   const [reviewPage, setReviewPage] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const [failedClientLogos, setFailedClientLogos] = useState<Record<string, boolean>>({});
+
+  const isValidImageSrc = (src?: string) =>
+    Boolean(src && (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('/') || src.startsWith('data:image/')));
 
   const REVIEWS_PER_PAGE = 8;
   const totalReviewPages = Math.max(1, Math.ceil(reviews.length / REVIEWS_PER_PAGE));
@@ -99,7 +103,7 @@ export default function PartnerReviewsAndClients({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {visibleReviews.map((rev, idx) => {
               const imgKey = String(rev.id || rev._id || `${startIndex + idx}`);
-              const showImage = Boolean(rev.image) && !failedImages[imgKey];
+              const showImage = isValidImageSrc(rev.image) && !failedImages[imgKey];
 
               return (
                 <div
@@ -188,20 +192,36 @@ export default function PartnerReviewsAndClients({
           {/* Smooth Continuous Marquee Container */}
           <div className="relative w-full overflow-hidden [mask-image:_linear-gradient(to_right,transparent_0,_black_64px,_black_calc(100%-64px),transparent_100%)]">
             <div className="animate-client-marquee flex items-center gap-6 sm:gap-8 py-2">
-              {marqueeClients.map((cli, idx) => (
-                <div 
-                  key={`${cli.id || cli.name}-${idx}`}
-                  className="w-[18vw] min-w-[160px] max-w-[210px] h-20 shrink-0 flex items-center justify-center p-1 transition-transform duration-300 hover:scale-105 cursor-pointer"
-                  title={cli.name}
-                >
-                  <img
-                    src={cli.logo}
-                    alt={cli.name}
-                    className="max-h-14 sm:max-h-16 max-w-full object-contain filter drop-shadow-sm select-none"
-                    loading="lazy"
-                  />
-                </div>
-              ))}
+              {marqueeClients.map((cli, idx) => {
+                const cliKey = String(cli.id || cli.name || idx);
+                const showLogo = isValidImageSrc(cli.logo) && !failedClientLogos[cliKey];
+
+                return (
+                  <div
+                    key={`${cli.id || cli.name}-${idx}`}
+                    className="w-[18vw] min-w-[160px] max-w-[210px] h-20 shrink-0 flex items-center justify-center p-1 transition-transform duration-300 hover:scale-105 cursor-pointer"
+                    title={cli.name}
+                  >
+                    {showLogo ? (
+                      <img
+                        src={cli.logo}
+                        alt={cli.name}
+                        onError={() =>
+                          setFailedClientLogos((prev) => ({ ...prev, [cliKey]: true }))
+                        }
+                        className="max-h-14 sm:max-h-16 max-w-full object-contain filter drop-shadow-sm select-none"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-full h-14 rounded-xl border border-slate-200 bg-white px-3 flex items-center justify-center shadow-xs">
+                        <span className="text-xs sm:text-sm font-bold text-slate-600 tracking-tight truncate">
+                          {cli.name}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

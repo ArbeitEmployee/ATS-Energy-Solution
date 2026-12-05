@@ -20,8 +20,7 @@ export default function HomeProductsSection({
 }: HomeProductsSectionProps) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
   const [productSectionBanner, setProductSectionBanner] = useState<string>(
-    initialBanner ||
-      'https://atsenergybd.com/wp-content/uploads/2025/09/WhatsApp-Image-2025-09-07-at-17.26.37-1-768x305.jpeg'
+    initialBanner || '/images/services-solar-bg-hd.jpg'
   );
   const [productSectionBannerLink, setProductSectionBannerLink] = useState<string>(
     initialBannerLink || '/products'
