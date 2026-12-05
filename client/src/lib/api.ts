@@ -3,23 +3,33 @@ import { Product, Category, Inquiry, Banner } from '@/types';
 import { fallbackProducts, fallbackCategories } from './data';
 
 const DEFAULT_API_URL = process.env.NODE_ENV === 'production'
-  ? 'https://server-peach-rho.vercel.app/api'
+  ? 'https://server.atsenergybd.com/api'
   : 'http://localhost:5000/api';
 
 export const API_BASE = process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL;
 
-async function fetchServerJson<T = any>(path: string, timeoutMs = 4500): Promise<T | null> {
+const serverJsonCache = new Map<string, { data: unknown; expiresAt: number }>();
+
+async function fetchServerJson<T = any>(path: string, timeoutMs = 12000): Promise<T | null> {
+  const now = Date.now();
+  const cached = serverJsonCache.get(path);
+  if (cached && cached.expiresAt > now) {
+    return cached.data as T;
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(`${API_BASE}${path}`, {
-      next: { revalidate: 30 },
+      cache: 'no-store',
       signal: controller.signal,
     });
     if (!res.ok) return null;
-    return (await res.json()) as T;
+    const json = (await res.json()) as T;
+    serverJsonCache.set(path, { data: json, expiresAt: now + 30_000 });
+    return json;
   } catch {
-    return null;
+    return cached ? (cached.data as T) : null;
   } finally {
     clearTimeout(timer);
   }

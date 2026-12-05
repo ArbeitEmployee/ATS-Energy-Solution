@@ -9,8 +9,57 @@ dotenv.config();
 
 const app = express();
 
-// Ensure MongoDB Atlas is connected on every request (essential for Vercel Serverless)
+// Trust reverse proxy (Nginx / Cloudflare / cPanel)
+app.set('trust proxy', 1);
+
+// Security & CORS Middlewares MUST run before DB/route middlewares
+// so OPTIONS preflight and any 500 responses still include CORS headers.
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' }
+}));
+
+const envOrigins = (process.env.CLIENT_URL || '')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+const allowedOrigins = Array.from(new Set([
+  ...envOrigins,
+  'https://atsenergybd.com',
+  'https://www.atsenergybd.com',
+  'http://atsenergybd.com',
+  'http://www.atsenergybd.com',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'https://atsenergy.vercel.app',
+  'https://ats-energy-solution.vercel.app'
+]));
+
+const corsOptions = {
+  origin: (origin, callback) => {
+    // Allow requests with no origin (SSR, curl, mobile apps) or whitelisted origins
+    if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
+      return callback(null, true);
+    }
+    if (process.env.NODE_ENV !== 'production') {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS policy blocked origin: ${origin}`));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Cache-Control', 'Pragma'],
+  optionsSuccessStatus: 204
+};
+
+app.use(cors(corsOptions));
+app.options('/{*splat}', cors(corsOptions));
+
+// Ensure MongoDB Atlas is connected on every request (skip for preflight OPTIONS)
 app.use(async (req, res, next) => {
+  if (req.method === 'OPTIONS') {
+    return next();
+  }
   try {
     await connectDB();
     next();
@@ -18,25 +67,6 @@ app.use(async (req, res, next) => {
     res.status(500).json({ success: false, message: 'Database connection failed: ' + err.message });
   }
 });
-
-// Security & Utility Middlewares
-app.use(helmet());
-const allowedOrigins = [
-  process.env.CLIENT_URL || 'http://localhost:3000',
-  'https://atsenergy.vercel.app',
-  'https://ats-energy-solution.vercel.app'
-];
-app.use(cors({
-  origin: (origin, callback) => {
-    // allow requests with no origin (like mobile apps or curl) or in allowed list
-    if (!origin || allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) {
-      callback(null, true);
-    } else {
-      callback(null, true); // Permissive in dev/testing
-    }
-  },
-  credentials: true
-}));
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 if (process.env.NODE_ENV === 'development') {
@@ -45,6 +75,10 @@ if (process.env.NODE_ENV === 'development') {
 
 // Fallback in-memory cache/data if MongoDB is not running locally yet
 const { categories: fallbackCategories, products: fallbackProducts } = require('./data/seedData');
+
+app.get('/', (req, res) => {
+  res.json({ status: 'active', service: 'ATS Energy Solutions API', health: '/api/health' });
+});
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'active', serverTime: new Date().toISOString(), company: 'ATS Energy Solutions' });

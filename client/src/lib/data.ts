@@ -9,8 +9,8 @@ export const fallbackCategories: Category[] = [
     id: "cat_lighting",
     name: "Lighting Solutions",
     slug: "lighting-solutions",
-    image: "https://atsenergybd.com/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-11-at-13.44.35.jpeg",
-    banner: "https://atsenergybd.com/wp-content/uploads/2025/09/WhatsApp-Image-2025-09-07-at-17.26.36-2-768x305.jpeg",
+    image: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425396/atsenergybd/categories/lb5zfdruk3ea7x8qnplp.jpg",
+    banner: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425398/atsenergybd/categories/qba67gjvmdsucvjdze8t.jpg",
     description: "ATS AC LED Bulbs (5W to 22W), Emergency LED 12W, and durable Batten / Pendent Holders.",
     subcategories: ["AC LED Bulbs", "Emergency LED", "Batten Holders"],
     subCategoriesList: [
@@ -45,8 +45,8 @@ export const fallbackCategories: Category[] = [
     id: "cat_accessories",
     name: "Electrical Accessories",
     slug: "electrical-accessories",
-    image: "/images/categories/electrical-lights.jpg",
-    banner: "/images/services-solar-bg-hd.jpg",
+    image: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425400/atsenergybd/categories/zb8ob8rz8gueg2udhcu0.jpg",
+    banner: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425402/atsenergybd/categories/tdevhk3wcisyvllmckpf.jpg",
     description: "Gang switches, Piano switch sockets, Circuit breakers, Main switches, Cut-outs, Change overs, Calling bells, Push switches.",
     subcategories: ["Gang Switches", "Piano Switch Sockets", "Circuit Breakers (MCB)"],
     subCategoriesList: [
@@ -82,8 +82,8 @@ export const fallbackCategories: Category[] = [
     id: "cat_cables",
     name: "Wiring, Cables & PVC",
     slug: "wiring-cables",
-    image: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.18.jpeg",
-    banner: "https://atsenergybd.com/wp-content/uploads/2025/09/WhatsApp-Image-2025-09-07-at-17.26.37-1-768x305.jpeg",
+    image: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425404/atsenergybd/categories/msrx0rqcn3nhkrmpla36.jpg",
+    banner: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425405/atsenergybd/categories/styry4irjmrxebmuzncs.jpg",
     description: "ATS Electric Cables (1.0 RM to 2.5 RM), Copper wires, SDB/MDB boards, PVC pipes, channels, boards, royal plugs, screws.",
     subcategories: ["Electric Cables", "PVC Pipes & Channels", "Distribution Boards"],
     subCategoriesList: [
@@ -110,8 +110,8 @@ export const fallbackCategories: Category[] = [
     id: "cat_solar",
     name: "Solar Systems",
     slug: "solar-energy-systems",
-    image: "https://atsenergybd.com/wp-content/uploads/2026/11/Solar-Adpter-1-copy.jpg",
-    banner: "https://atsenergybd.com/wp-content/uploads/2025/09/WhatsApp-Image-2025-09-07-at-17.26.36-3-768x305.jpeg",
+    image: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425407/atsenergybd/categories/d3h6mibd8ohiyalcb6pl.jpg",
+    banner: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425409/atsenergybd/categories/r9tri1spsf3vlnmpxiqk.jpg",
     description: "Solar panels, 10AH & 20/30Ah auto charge controllers, and 30-watt Solar Adapters.",
     subcategories: ["Solar Panels", "Solar Auto Charge Controllers", "Solar Adapters"],
     subCategoriesList: [
@@ -137,8 +137,8 @@ export const fallbackCategories: Category[] = [
     id: "cat_fans",
     name: "Ceiling & Exhaust Fans",
     slug: "ceiling-exhaust-fans",
-    image: "https://images.unsplash.com/photo-1590402494682-cd3fb53b1f70?auto=format&fit=crop&w=600&q=80",
-    banner: "https://atsenergybd.com/wp-content/uploads/2025/09/WhatsApp-Image-2025-09-07-at-17.26.36-2-768x305.jpeg",
+    image: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425410/atsenergybd/categories/lmeap1zudmuwrfxznlq4.jpg",
+    banner: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425411/atsenergybd/categories/wvlx4izib5ny2ezef9wv.jpg",
     description: "High speed energy-efficient ceiling fans, ventilation exhaust fans, and cooling solutions for home and industry.",
     subcategories: ["Ceiling Fans", "Exhaust Fans", "Wall Mounted Fans"],
     subCategoriesList: [
@@ -165,8 +165,8 @@ export const fallbackCategories: Category[] = [
     id: "cat_distribution",
     name: "Distribution Boards & Panels",
     slug: "distribution-boards",
-    image: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=600&q=80",
-    banner: "https://atsenergybd.com/wp-content/uploads/2025/09/WhatsApp-Image-2025-09-07-at-17.26.37-1-768x305.jpeg",
+    image: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425412/atsenergybd/categories/jg50re1wfh8bgpcbqec5.jpg",
+    banner: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425414/atsenergybd/categories/rujfhvjqmv2a0qatcobo.jpg",
     description: "Heavy-duty SDB, MDB, change-over switches, industrial busbar chambers and breaker control enclosures.",
     subcategories: ["Main Distribution Boards", "Sub Distribution Boards", "Changeover Switches"],
     subCategoriesList: [
@@ -192,8 +192,8 @@ export const fallbackCategories: Category[] = [
     id: "cat_power_backup",
     name: "IPS & Power Backup",
     slug: "ips-power-backup",
-    image: "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=600&q=80",
-    banner: "https://atsenergybd.com/wp-content/uploads/2025/09/WhatsApp-Image-2025-09-07-at-17.26.36-3-768x305.jpeg",
+    image: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425415/atsenergybd/categories/vj5hrrb021sijclejzl9.jpg",
+    banner: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425416/atsenergybd/categories/uaszwqdiejwjtaiq2nbt.jpg",
     description: "Pure sine wave IPS/UPS inverters, tubular battery solutions and uninterrupted residential power supplies.",
     subcategories: ["Pure Sine Wave IPS", "Tubular Batteries", "Online UPS"],
     subCategoriesList: [
@@ -226,7 +226,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "Electric Cables",
     shortDescription: "High-grade 99.99% pure annealed copper electrical wiring cable with fire retardant PVC insulation.",
     description: "ATS Electric Cables are manufactured for high conductivity and low resistance. Designed with standard BDS 900 compliance, ensuring safety from short circuits and overloading across homes and industries.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.18.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425418/atsenergybd/products/e5lhpxy7zrhjlz7br5tv.jpg",
     gallery: [
       "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.18.jpeg"
     ],
@@ -256,7 +256,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "Gang Switches",
     shortDescription: "Sleek and modern gang switches with silver alloy contact points and fireproof housing.",
     description: "ATS Gang Switches are engineered for smooth click operations, aesthetic wall integration, and long-lasting electrical reliability. Compatible with standard flush boxes.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.19.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425422/atsenergybd/products/atbp3joem0zuvoc3obzz.jpg",
     gallery: [
       "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.19.jpeg"
     ],
@@ -285,7 +285,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "Piano Switch Sockets",
     shortDescription: "Classic heavy-duty piano switches and multi-pin power sockets for reliable daily switching.",
     description: "ATS Piano switches and sockets are built for robust switching operations. Featuring heavy brass terminals and high-durability internal springs.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.19-1.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425425/atsenergybd/products/wkao65liqta7fomwms1j.jpg",
     gallery: [
       "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.19-1.jpeg"
     ],
@@ -312,7 +312,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "Circuit Breakers",
     shortDescription: "Precision miniature circuit breakers (MCB) for short-circuit and overload protection.",
     description: "ATS MCBs safeguard electrical networks by instantly interrupting abnormal fault currents. Built with bi-metal thermal trip and magnetic short-circuit coils.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.19-2.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425428/atsenergybd/products/h9suewarwkhnqz89aheo.jpg",
     gallery: [
       "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.19-2.jpeg"
     ],
@@ -339,7 +339,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "Main Switches",
     shortDescription: "Heavy iron-clad main switch gear for primary power disconnection and meter isolation.",
     description: "ATS Main Switches offer positive power isolation for entire electrical installations. Equipped with ceramic fuse bases and quick-break mechanisms.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.20.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425432/atsenergybd/products/tufhqwr0zl2g4jokysas.jpg",
     gallery: [],
     attributes: [
       { key: "Rating", value: "32A, 63A, 100A Double / Triple Pole" },
@@ -363,7 +363,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "Cut-Outs",
     shortDescription: "Porcelain & heavy bakelite electrical service cut-outs with high rupturing fuse wire slots.",
     description: "ATS Cut-Outs protect primary supply lines against sudden current surges. Made with vitrified porcelain bodies capable of handling high thermal loads.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.20-1.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425434/atsenergybd/products/fh4aflxd4c31b0jm3yl6.jpg",
     gallery: [],
     attributes: [
       { key: "Current Rating", value: "16A, 32A, 64A, 100A" },
@@ -383,7 +383,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "Change Overs",
     shortDescription: "Manual change over switch for seamless switching between Grid Power and Generator/Solar.",
     description: "ATS Changeover switches allow safe transfer between multiple power sources (e.g. DESCO/DPDC grid and Generator/IPS).",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.21.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425436/atsenergybd/products/si33attbr8a5og1tdt2n.jpg",
     gallery: [],
     attributes: [
       { key: "Poles", value: "2 Pole / 4 Pole" },
@@ -403,7 +403,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "Copper Wires",
     shortDescription: "High-purity solid and stranded copper conductor wire for grounding and internal panel wiring.",
     description: "ATS Copper Wires are drawn from 99.99% pure grade A copper cathode to achieve maximum electrical conductivity and minimum thermal expansion.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.21-1.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425437/atsenergybd/products/s3iqznuyhpfakp3eeeao.jpg",
     gallery: [],
     attributes: [
       { key: "Conductor Purity", value: "99.99% Electrolytic Copper" },
@@ -423,7 +423,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "SDB & MDB Boards",
     shortDescription: "Heavy-gauge powder coated metal distribution boxes for MCB and electrical control.",
     description: "ATS Sub Distribution Boards (SDB) and Main Distribution Boards (MDB) are designed with ample wiring space, standard neutral/earth bars, and sleek acrylic/metal doors.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.22.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425439/atsenergybd/products/v4pyhtwq4tospvxgzi4r.jpg",
     gallery: [
       "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.22-1.jpeg"
     ],
@@ -445,7 +445,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "Calling Bells",
     shortDescription: "Pleasant tone electronic doorbells designed with energy saving low-draw solenoids.",
     description: "ATS Calling Bells deliver clear, melodic acoustic alerts for modern entryways. Built with heat-resistant plastic and long-life electronic chimes.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.23.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425443/atsenergybd/products/dp87xlpckifwi2rsqjvr.jpg",
     gallery: [],
     attributes: [
       { key: "Chime Type", value: "Ding-Dong / Multi-tone Melody" },
@@ -465,7 +465,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "Push Switches",
     shortDescription: "Momentary push button switches for calling bells, pump controllers, and industrial triggers.",
     description: "ATS Push switches provide instant contact closing on press. Built with phosphor bronze return springs.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.23-1.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425444/atsenergybd/products/wc3gpfgjyanf4qidieuz.jpg",
     gallery: [],
     attributes: [
       { key: "Operation", value: "Momentary Spring Return" },
@@ -484,7 +484,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "Batten Holders",
     shortDescription: "Ceramic interior heat-resistant batten and pendant lamp holders for B22/E27 bulbs.",
     description: "ATS Holders are manufactured using flame-retardant exterior plastic and pure brass terminals with vitrified ceramic inserts to prevent melting under continuous bulb heat.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.24.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425446/atsenergybd/products/qhpcxxpfgesvko8zganr.jpg",
     gallery: [],
     attributes: [
       { key: "Base Type", value: "B22 (Pin) / E27 (Screw)" },
@@ -504,7 +504,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "Ceiling Roses",
     shortDescription: "3-plate wiring ceiling roses with brass terminal blocks for ceiling fans and hanging lights.",
     description: "ATS Ceiling Roses provide safe transition from concealed ceiling conduit to hanging fixtures and fans.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.24-1.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425448/atsenergybd/products/ezgikyrmklqy4j6ju6vw.jpg",
     gallery: [],
     attributes: [
       { key: "Plates", value: "3-Terminal Heavy Brass" },
@@ -523,7 +523,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "PVC Pipe Fittings",
     shortDescription: "Heavy-wall electrical conduit PVC pipes, elbows, circular boxes, and bends.",
     description: "ATS PVC conduit fittings ensure smooth cable pulling and high mechanical impact protection for electrical conduit installations.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.25.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425450/atsenergybd/products/wexd3io4wmoy4uxwhl5k.jpg",
     gallery: [
       "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.26.jpeg",
       "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.26-1.jpeg"
@@ -546,7 +546,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "Royal Plugs & Screws",
     shortDescription: "Virgin nylon wall anchor royal plugs and zinc-plated anti-corrosion screws.",
     description: "ATS Royal plugs and screws provide strong, reliable masonry grip for mounting switch boards, lighting channels, and electrical boxes.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.26-2.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425455/atsenergybd/products/hq3woe4iqdbugisnueu3.jpg",
     gallery: [
       "https://atsenergybd.com/wp-content/uploads/2026/02/WhatsApp-Image-2026-02-28-at-18.43.27.jpeg"
     ],
@@ -567,7 +567,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "AC LED 5W to 22W",
     shortDescription: "Official ATS high lumen energy saving AC LED bulbs available from 5W, 12W, 15W, 18W up to 22W.",
     description: "The signature ATS AC LED series delivers bright, flicker-free lighting with up to 85% energy savings. Manufactured with high-efficiency drivers and surge protection to survive Bangladeshi voltage fluctuations.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-11-at-13.44.35.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425457/atsenergybd/products/v6svlbpd737romjbs6ly.jpg",
     gallery: [
       "https://atsenergybd.com/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-11-at-13.44.35.jpeg",
       "https://atsenergybd.com/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-11-at-13.44.34.jpeg",
@@ -598,7 +598,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "ATS Emergency LED 12W",
     shortDescription: "Rechargeable intelligent emergency LED bulb with built-in Lithium battery and 4 hours backup.",
     description: "Automatic load shedding backup light. Charges while normal power is ON, and turns ON automatically the instant electricity cuts off.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-11-at-13.44.21.jpeg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425463/atsenergybd/products/lep8scm0t3xzzhahlmuf.jpg",
     gallery: [
       "https://atsenergybd.com/wp-content/uploads/2026/05/WhatsApp-Image-2026-05-11-at-13.44.21.jpeg"
     ],
@@ -622,7 +622,7 @@ export const fallbackProducts: Product[] = [
     subcategory: "Solar Panels & Controllers",
     shortDescription: "High-efficiency solar panels, 10AH / 20-30Ah auto charge controllers, and 30-watt Solar Adapters.",
     description: "ATS Energy Solution provides end-to-end solar kits including monocrystalline panels, intelligent digital charge controllers, and solar DC adapters.",
-    mainImage: "https://atsenergybd.com/wp-content/uploads/2026/11/Solar-Adpter-1-copy.jpg",
+    mainImage: "https://res.cloudinary.com/i4nzqqyz/image/upload/v1795425466/atsenergybd/products/sr7eleqhqv5ukeqiiaqx.jpg",
     gallery: [
       "https://atsenergybd.com/wp-content/uploads/2026/11/Solar-Adpter-1-copy.jpg",
       "https://atsenergybd.com/wp-content/uploads/2026/11/Untitled-design.jpg"
