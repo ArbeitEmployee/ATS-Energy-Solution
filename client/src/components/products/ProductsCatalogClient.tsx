@@ -19,6 +19,15 @@ import {
   Folder
 } from 'lucide-react';
 
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 interface ProductsCatalogClientProps {
   initialProducts: Product[];
   categories: Category[];
@@ -44,7 +53,7 @@ export default function ProductsCatalogClient({
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   useEffect(() => {
-    setProducts(initialProducts);
+    setProducts(shuffleArray(initialProducts));
   }, [initialProducts]);
 
   useEffect(() => {
@@ -55,7 +64,7 @@ export default function ProductsCatalogClient({
     const syncLatest = () => {
       if (document.visibilityState === 'visible') {
         getProducts().then((latest) => {
-          if (Array.isArray(latest)) setProducts(latest);
+          if (Array.isArray(latest)) setProducts(shuffleArray(latest));
         });
         getCategories().then((latest) => {
           if (Array.isArray(latest) && latest.length > 0) setCategories(latest);

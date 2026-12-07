@@ -24,7 +24,7 @@ import {
   Globe,
   Layers
 } from 'lucide-react';
-import { fallbackAboutContent, atsOfficialLogo } from '@/lib/data';
+import { fallbackAboutContent } from '@/lib/data';
 import { getSetting } from '@/lib/api';
 import { normalizeLeadershipMembers } from '@/lib/leadership';
 import { AboutContent } from '@/types';
@@ -204,14 +204,6 @@ export default function AboutPage() {
                 className="w-full h-auto object-cover max-h-[460px] hover:scale-105 transition duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
-              
-              <div className="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-white/95 backdrop-blur-md shadow-lg border border-slate-100 flex items-center gap-4">
-                <img src={atsOfficialLogo} alt="ATS Logo" className="h-10 w-auto object-contain" />
-                <div className="border-l border-slate-200 pl-3">
-                  <span className="text-xs font-black text-slate-900 block">BSTI &amp; BCSIR Lab Verified</span>
-                  <span className="text-[10px] text-emerald-600 font-bold uppercase">Certified Industrial Grade</span>
-                </div>
-              </div>
             </div>
 
             {/* Decorative background accent behind image */}
