@@ -77,7 +77,7 @@ if (process.env.NODE_ENV === 'development') {
 // Fast in-memory cache + gzip compression for public read endpoints
 const PUBLIC_CACHE_TTL_MS = 60_000;
 const responseCache = new Map();
-const CACHEABLE_PREFIXES = ['/api/products', '/api/categories', '/api/banners', '/api/settings'];
+const CACHEABLE_PREFIXES = ['/api/products', '/api/categories', '/api/banners', '/api/settings', '/api/careers/jobs'];
 
 const isCacheableGet = (req) =>
   req.method === 'GET' &&
@@ -157,6 +157,7 @@ app.use('/api/banners', require('./routes/bannerRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));
 app.use('/api/categories', require('./routes/categoryRoutes'));
 app.use('/api/inquiries', require('./routes/inquiryRoutes'));
+app.use('/api/careers', require('./routes/careerRoutes'));
 app.use('/api/settings', require('./routes/settingRoutes'));
 app.use('/api/upload', require('./routes/uploadRoutes'));
 

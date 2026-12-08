@@ -143,6 +143,9 @@ export default function Footer() {
               <Link href="/about" className="hover:text-emerald-400 transition">About ATS Energy Solution</Link>
             </li>
             <li>
+              <Link href="/career" className="hover:text-emerald-400 transition">Career</Link>
+            </li>
+            <li>
               <Link href="/contact" className="hover:text-emerald-400 transition">Dealer &amp; Distributor Inquiries</Link>
             </li>
             <li>

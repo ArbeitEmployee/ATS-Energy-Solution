@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Product, Category, Inquiry, Banner } from '@/types';
+import { Product, Category, Inquiry, Banner, JobPosting, CareerApplication } from '@/types';
 import { fallbackProducts, fallbackCategories } from './data';
 
 const DEFAULT_API_URL = process.env.NODE_ENV === 'production'
@@ -412,6 +412,82 @@ export const deleteInquiry = async (id: string) => {
   } catch (err: any) {
     return { success: false };
   }
+};
+
+// ==================== CAREERS API ====================
+
+export const getCareerJobs = async (includeInactive = false): Promise<JobPosting[]> => {
+  try {
+    const query = includeInactive ? '?all=true' : '';
+    const res = await api.get(`/careers/jobs${query}`);
+    if (res.data?.success && Array.isArray(res.data.data)) {
+      return res.data.data;
+    }
+    return [];
+  } catch {
+    return [];
+  }
+};
+
+export const createCareerJob = async (data: Partial<JobPosting>) => {
+  const res = await api.post('/careers/jobs', data);
+  clearClientApiCache();
+  return res.data;
+};
+
+export const updateCareerJob = async (id: string, data: Partial<JobPosting>) => {
+  const res = await api.put(`/careers/jobs/${id}`, data);
+  clearClientApiCache();
+  return res.data;
+};
+
+export const deleteCareerJob = async (id: string) => {
+  const res = await api.delete(`/careers/jobs/${id}`);
+  clearClientApiCache();
+  return res.data;
+};
+
+export const submitCareerApplication = async (formData: FormData) => {
+  const res = await api.post('/careers/apply', formData, {
+    timeout: 60000
+  });
+  return res.data;
+};
+
+export const getCareerApplications = async (): Promise<CareerApplication[]> => {
+  try {
+    const res = await api.get('/careers/applications');
+    if (res.data?.success && Array.isArray(res.data.data)) {
+      return res.data.data;
+    }
+    return [];
+  } catch {
+    return [];
+  }
+};
+
+export const updateCareerApplicationStatus = async (
+  id: string,
+  payload: { status?: CareerApplication['status']; adminNotes?: string }
+) => {
+  const res = await api.put(`/careers/applications/${id}/status`, payload);
+  return res.data;
+};
+
+export const deleteCareerApplication = async (id: string) => {
+  const res = await api.delete(`/careers/applications/${id}`);
+  return res.data;
+};
+
+export const fetchCareerResumeBlob = async (
+  id: string,
+  mode: 'view' | 'download' = 'download'
+): Promise<Blob> => {
+  const res = await api.get(`/careers/applications/${id}/resume?mode=${mode}`, {
+    responseType: 'blob',
+    timeout: 60000
+  });
+  return res.data;
 };
 
 function filterFallbackProducts(params?: { category?: string; search?: string; featured?: boolean }): Product[] {

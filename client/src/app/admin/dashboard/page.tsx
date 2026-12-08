@@ -34,8 +34,10 @@ import {
   BarChart3,
   Clock,
   CheckCircle2,
-  Sun
+  Sun,
+  Briefcase
 } from 'lucide-react';
+import CareerAdminTab from '@/components/admin/CareerAdminTab';
 import { Product, Attribute, Banner, Category, SubCategory, ServiceItem, PartnerReview, KeyClient, AboutContent, LeadershipMember, SocialMediaLinks, SEOMetadata, LegalContent, PopupSettings, Inquiry, FAQItem, SolarProject } from '@/types';
 import { fallbackProducts, initialBanners, fallbackCategories, fallbackServices, fallbackPartnerReviews, fallbackKeyClients, fallbackAboutContent, fallbackSocialMedia, fallbackSEO, fallbackLegalContent, fallbackPopupSettings, fallbackFAQs, atsOfficialLogo } from '@/lib/data';
 import { normalizeLeadershipMembers } from '@/lib/leadership';
@@ -104,7 +106,7 @@ export default function AdminDashboardPage() {
 
   // Active Navigation Tab (Default: Analytics Overview on login)
   const [activeTab, setActiveTab] = useState<
-    'analytics' | 'categories' | 'sub-categories' | 'about-page' | 'services' | 'solar-projects' | 'partner-reviews' | 'key-clients' | 'socials' | 'seo' | 'legal-pages' | 'popup-settings' | 'banners' | 'products' | 'new-product' | 'inquiries' | 'faqs'
+    'analytics' | 'categories' | 'sub-categories' | 'about-page' | 'services' | 'solar-projects' | 'partner-reviews' | 'key-clients' | 'socials' | 'seo' | 'legal-pages' | 'popup-settings' | 'banners' | 'products' | 'new-product' | 'inquiries' | 'faqs' | 'career'
   >('analytics');
 
   // Mobile drawer state
@@ -1675,6 +1677,19 @@ export default function AdminDashboardPage() {
                 <Sun className={`w-4 h-4 shrink-0 transition ${activeTab === 'solar-projects' ? 'text-white' : 'text-slate-500'}`} />
                 <span>Solar Projects</span>
               </button>
+
+              {/* Career CMS & Applications */}
+              <button
+                onClick={() => setActiveTab('career')}
+                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition text-left ${
+                  activeTab === 'career'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <Briefcase className={`w-4 h-4 shrink-0 transition ${activeTab === 'career' ? 'text-white' : 'text-slate-500'}`} />
+                <span>Career &amp; CVs</span>
+              </button>
             </div>
 
             {/* SECTION 4: COMMUNICATIONS & SEO */}
@@ -1748,39 +1763,21 @@ export default function AdminDashboardPage() {
       </aside>
 
       {/* 🖥️ Main Dashboard Workspace (Crisp Professional Light Theme) 🖥️ */}
-      <main className="flex-1 flex flex-col overflow-y-auto bg-slate-50 p-4 sm:p-6 lg:p-10 w-full min-w-0">
+      <main className="flex-1 flex flex-col overflow-y-auto bg-slate-50 w-full min-w-0">
 
-        {hasLegacyLocalData && (
-          <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
-            <div className="text-xs text-amber-900">
-              <p className="font-extrabold text-sm">Old Browser Storage Data Detected</p>
-              <p className="text-amber-800 mt-0.5">
-                This browser still has your previous edits in localStorage. Click to upload them directly into your MongoDB database so all browsers stay in sync.
-              </p>
-            </div>
-            <button
-              onClick={handleSyncLocalStorageToDB}
-              disabled={syncingLocalData}
-              className="shrink-0 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-xs font-bold transition shadow-sm"
-            >
-              {syncingLocalData ? 'Uploading to Database...' : 'Upload Browser Data to Database'}
-            </button>
-          </div>
-        )}
-        
-        {/* Top Status Bar with Mobile Hamburger */}
-        <div className="flex items-center justify-between pb-4 sm:pb-6 border-b border-slate-200 mb-6 sm:mb-8 gap-3">
-          <div className="flex items-center gap-3">
+        {/* Top Status Bar with Mobile Hamburger (Sticky at top while scrolling) */}
+        <div className="sticky top-0 z-30 bg-slate-50/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-10 py-3.5 sm:py-5 flex items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center gap-3 min-w-0">
             {/* Hamburger Button on Mobile */}
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition shadow-2xs"
+              className="lg:hidden p-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition shadow-2xs shrink-0"
               title="Open menu"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400 mb-0.5">
                 <span className="hidden sm:inline">Admin Management</span>
                 <span className="hidden sm:inline">/</span>
@@ -1800,6 +1797,25 @@ export default function AdminDashboardPage() {
             </span>
           </div>
         </div>
+
+        <div className="p-4 sm:p-6 lg:p-10 flex-1">
+        {hasLegacyLocalData && (
+          <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xs">
+            <div className="text-xs text-amber-900">
+              <p className="font-extrabold text-sm">Old Browser Storage Data Detected</p>
+              <p className="text-amber-800 mt-0.5">
+                This browser still has your previous edits in localStorage. Click to upload them directly into your MongoDB database so all browsers stay in sync.
+              </p>
+            </div>
+            <button
+              onClick={handleSyncLocalStorageToDB}
+              disabled={syncingLocalData}
+              className="shrink-0 px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white text-xs font-bold transition shadow-sm"
+            >
+              {syncingLocalData ? 'Uploading to Database...' : 'Upload Browser Data to Database'}
+            </button>
+          </div>
+        )}
 
         {/* ========================================================
             PAGE 0: ANALYTICS OVERVIEW (Default Landing Page on Login)
@@ -5843,6 +5859,9 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
+        {activeTab === 'career' && <CareerAdminTab />}
+
+        </div>
       </main>
     </div>
   );

@@ -208,3 +208,73 @@ export interface AboutContent {
   mdImage?: string;
   mdMessage?: string;
 }
+
+export interface CareerPillar {
+  id: string;
+  title: string;
+  description: string;
+}
+
+export interface CareerBenefit {
+  id: string;
+  title: string;
+  description: string;
+}
+
+export interface CareerCMSContent {
+  heroBadge: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  heroImage?: string;
+  hrFrameworkTitle: string;
+  hrFrameworkSubtitle: string;
+  hrFrameworkText: string;
+  hrPillars: CareerPillar[];
+  benefitsTitle: string;
+  benefitsSubtitle: string;
+  benefitsText: string;
+  benefitsList: CareerBenefit[];
+  jobTypes: string[];
+  applicationTitle: string;
+  applicationSubtitle: string;
+}
+
+export interface JobPosting {
+  _id?: string;
+  id?: string;
+  title: string;
+  department: string;
+  employmentType: 'Full-Time' | 'Part-Time' | 'Contract' | 'Internship';
+  location: string;
+  experience?: string;
+  salaryRange?: string;
+  deadline?: string;
+  description: string;
+  requirements?: string[];
+  isActive: boolean;
+  order?: number;
+  createdAt?: string;
+}
+
+export interface CareerUploadedDoc {
+  url: string;
+  publicId: string;
+  originalName: string;
+  mimeType: string;
+  size: number;
+}
+
+export interface CareerApplication {
+  _id?: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  jobId?: { _id: string; title: string; department: string } | string | null;
+  jobType: string;
+  coverLetter?: string;
+  resume: CareerUploadedDoc;
+  supportingDocs?: CareerUploadedDoc[];
+  status: 'new' | 'reviewed' | 'shortlisted' | 'rejected';
+  adminNotes?: string;
+  createdAt?: string;
+}

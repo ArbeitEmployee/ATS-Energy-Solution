@@ -1,4 +1,4 @@
-import { Product, Category, Banner, ServiceItem, PartnerReview, KeyClient, AboutContent, SocialMediaLinks, SEOMetadata, PopupSettings, FAQItem } from '@/types';
+import { Product, Category, Banner, ServiceItem, PartnerReview, KeyClient, AboutContent, SocialMediaLinks, SEOMetadata, PopupSettings, FAQItem, CareerCMSContent, JobPosting } from '@/types';
 
 export const atsOfficialLogo = "/favicon.jpg";
 
@@ -920,3 +920,115 @@ export const fallbackPopupSettings: PopupSettings = {
   imageUrl: "/images/services-solar-bg-hd.jpg",
   imageLinkUrl: "/products"
 };
+
+export const fallbackCareerContent: CareerCMSContent = {
+  heroBadge: "CAREERS AT ATS ENERGY",
+  heroTitle: "Build the Future of Electrical & Solar Power in Bangladesh",
+  heroSubtitle: "Join a fast-growing engineering, manufacturing, and nationwide distribution team powering modern homes, factories, and clean solar infrastructure.",
+  heroImage: "",
+  hrFrameworkTitle: "ATS Energy HR Framework",
+  hrFrameworkSubtitle: "Building Skilled Teams for Reliable Electrical & Solar Infrastructure",
+  hrFrameworkText: "At ATS Energy Solutions, employees are valued beyond their designations. We foster a safe, transparent, and performance-driven workplace guided by three core principles:",
+  hrPillars: [
+    {
+      id: "pillar_1",
+      title: "Discover",
+      description: "the right engineering, sales, and operational talent through fair evaluation."
+    },
+    {
+      id: "pillar_2",
+      title: "Develop",
+      description: "team members with hands-on product training, safety standards, and mentorship."
+    },
+    {
+      id: "pillar_3",
+      title: "Drive",
+      description: "long-term growth with competitive pay, festival bonuses, and clear career paths."
+    }
+  ],
+  benefitsTitle: "Workplace Culture",
+  benefitsSubtitle: "",
+  benefitsText: "We also provide competitive compensation, festival bonuses, medical & leave support, and field allowances so every team member can perform at their best.",
+  benefitsList: [
+    {
+      id: "ben_1",
+      title: "Competitive Compensation",
+      description: "Market-aligned salary packages with performance incentives and sales/project bonuses."
+    },
+    {
+      id: "ben_2",
+      title: "Festival & Annual Bonuses",
+      description: "Two annual festival bonuses plus yearly increment reviews based on contribution."
+    },
+    {
+      id: "ben_3",
+      title: "Medical & Leave Support",
+      description: "Paid annual, sick, and casual leave along with emergency medical assistance."
+    },
+    {
+      id: "ben_4",
+      title: "Field & Travel Allowance",
+      description: "Dedicated TA/DA, mobile allowance, and logistical support for field engineers and sales teams."
+    },
+    {
+      id: "ben_5",
+      title: "Training & Certification",
+      description: "Sponsored technical workshops on solar PV engineering and electrical distribution."
+    },
+    {
+      id: "ben_6",
+      title: "Long-Term Stability",
+      description: "Work with an established, expanding national brand with 150+ active dealer partnerships."
+    }
+  ],
+  jobTypes: [
+    "Sales & Marketing",
+    "Electrical Engineering",
+    "Solar Project Engineering",
+    "Accounts & Finance",
+    "Supply Chain & Logistics",
+    "Production & Quality Control",
+    "IT & Administration"
+  ],
+  applicationTitle: "Drop Your CV & Documents",
+  applicationSubtitle: "Apply for an open role or submit your resume for upcoming opportunities. All documents are securely stored."
+};
+
+export const fallbackCareerJobs: JobPosting[] = [
+  {
+    id: "job_1",
+    title: "Territory Sales Executive (Electrical & Lighting)",
+    department: "Sales & Marketing",
+    employmentType: "Full-Time",
+    location: "Dhaka / Chattogram / Regional",
+    experience: "2–4 Years",
+    salaryRange: "Competitive + Commission",
+    deadline: "Open Until Filled",
+    description: "Drive dealer acquisition, manage wholesale distribution channels, and expand market share for ATS LED lighting, gang switches, and pure copper cables.",
+    requirements: [
+      "Bachelor's degree in Business or relevant discipline",
+      "2+ years of B2B / dealer sales experience in electrical or hardware industry",
+      "Strong negotiation and territory planning skills"
+    ],
+    isActive: true,
+    order: 1
+  },
+  {
+    id: "job_2",
+    title: "Solar & Electrical Project Engineer",
+    department: "Solar Project Engineering",
+    employmentType: "Full-Time",
+    location: "Dhaka (with Site Visits)",
+    experience: "1–3 Years",
+    salaryRange: "Negotiable",
+    deadline: "Open Until Filled",
+    description: "Design commercial rooftop solar PV layouts, hybrid inverter setups, and industrial electrical distribution boards for client installations.",
+    requirements: [
+      "B.Sc. or Diploma in Electrical & Electronic Engineering (EEE)",
+      "Hands-on knowledge of solar charge controllers, inverters, and load calculation",
+      "Ability to supervise on-site installation teams"
+    ],
+    isActive: true,
+    order: 2
+  }
+];
